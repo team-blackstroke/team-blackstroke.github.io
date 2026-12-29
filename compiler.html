@@ -645,6 +645,7 @@
   <script src="bs-p2-hub.js"></script>
   <script src="bs-p3-compiler.js"></script>
   <script src="bs-p4-range.js"></script>
+  <link rel="stylesheet" href="bs-responsive.css?v=20261230-013614">
 </head>
 <body>
   <header id="siteHeader" class="topbar">
@@ -2583,7 +2584,8 @@
       const w = window.open("", "_blank");
       if (!w) return;
       const esc = ed.value.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-      w.document.write(`<html><head><title>${tab ? tab.name : "Code"}</title></head><body style="font-family:monospace;padding:20px;"><h3>${tab ? tab.name : "main.cpp"}</h3><pre>${esc}</pre></body></html>`);
+      w.document.write(`<html><head><title>${tab ? tab.name : "Code"}</title></head><body style="font-family:monospace;padding:20px;"><h3>${tab ? tab.name : "main.cpp"}</h3><pre>${esc}</pre>  <script src="bs-responsive.js?v=20261230-013614" defer></script>
+</body></html>`);
       w.document.close();
       w.print();
     }
