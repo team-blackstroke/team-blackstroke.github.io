@@ -1,0 +1,3020 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="crimson">
+<head>
+  <script src="bs-v5-perf.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Compiler & Analyzer — BLACKSTROKE</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0608' stroke='%23e11d48' stroke-width='4'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='28' fill='%23ff2e5b'%3EBS%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root, [data-theme="crimson"] {
+      --bg: #070506; --bg-rad: #240911; --panel: #120a0d; --panel-2: #190d12;
+      --border: #3a1820; --border-hot: #8a1c34; --text: #f5ebed; --muted: #a0868d;
+      --accent: #e11d48; --accent-bright: #ff2e5b; --accent-deep: #881337;
+      --gold: #fbbf24; --glow: 0 0 22px rgba(225,29,72,0.34);
+    }
+    [data-theme="gold"] {
+      --bg: #090604; --bg-rad: #261405; --panel: #140e08; --panel-2: #1d140b;
+      --border: #3f2814; --border-hot: #8c4d14; --text: #f7efe6; --muted: #a68c74;
+      --accent: #d97706; --accent-bright: #f59e0b; --accent-deep: #78350f;
+      --gold: #fde68a; --glow: 0 0 22px rgba(245,158,11,0.3);
+    }
+    [data-theme="obsidian"] {
+      --bg: #050505; --bg-rad: #171717; --panel: #101010; --panel-2: #181818;
+      --border: #2a2a2a; --border-hot: #525252; --text: #f4f4f5; --muted: #a1a1aa;
+      --accent: #dc2626; --accent-bright: #ef4444; --accent-deep: #7f1d1d;
+      --gold: #fbbf24; --glow: 0 0 20px rgba(239,68,68,0.26);
+    }
+    [data-theme="violet"] {
+      --bg: #08040a; --bg-rad: #230c24; --panel: #130916; --panel-2: #1c0d21;
+      --border: #3b1c45; --border-hot: #7c2d6e; --text: #f6ecf7; --muted: #a389aa;
+      --accent: #db2777; --accent-bright: #f43f8e; --accent-deep: #831843;
+      --gold: #fbbf24; --glow: 0 0 22px rgba(244,63,142,0.32);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, var(--bg-rad) 0%, var(--bg) 52%), var(--bg);
+      color: var(--text); min-height: 100vh; overflow-x: hidden; line-height: 1.5;
+    }
+
+    header { position: sticky; top: 0; z-index: 20; padding: 14px 20px 0; transition: padding 0.25s ease; }
+    header.scrolled { padding: 8px 20px 0; }
+    .nav {
+      max-width: 1320px; margin: 0 auto; padding: 10px 18px;
+      background: rgba(14, 8, 11, 0.8); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.45); transition: all 0.25s ease;
+    }
+    header.scrolled .nav { border-color: var(--border-hot); box-shadow: 0 10px 32px rgba(0,0,0,0.65), var(--glow); }
+    .brand {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-weight: 900; font-size: 1.08rem; letter-spacing: 0.03em; text-transform: uppercase;
+      color: var(--text); text-decoration: none; white-space: nowrap;
+    }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-bright); box-shadow: 0 0 12px var(--accent-bright); }
+    .brand b { color: var(--accent-bright); font-weight: 900; }
+    .nav-center {
+      display: flex; align-items: center; gap: 4px;
+      background: rgba(255,255,255,0.03); padding: 4px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .nav-center a {
+      color: var(--muted); text-decoration: none; font-size: 0.8rem; font-weight: 700;
+      padding: 6px 13px; border-radius: 7px; transition: all 0.18s;
+    }
+    .nav-center a:hover { color: var(--text); background: rgba(255,255,255,0.07); }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .theme-select {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; outline: none;
+    }
+    .nav-cta {
+      padding: 7px 15px; border-radius: 8px; text-decoration: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+      color: #fff; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em;
+      text-transform: uppercase; border: 1px solid var(--accent-bright); box-shadow: var(--glow);
+    }
+    @media (max-width: 780px) { .nav { flex-wrap: wrap; justify-content: center; } }
+
+    main { max-width: 1320px; margin: 0 auto; padding: 22px 20px 48px; }
+    .grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; align-items: stretch; }
+    @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+
+    .right-col { display: flex; flex-direction: column; gap: 16px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+    .card-header {
+      padding: 10px 15px; background: var(--panel-2); border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .card-title { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .badge {
+      padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+      background: rgba(225,29,72,0.16); color: var(--accent-bright); border: 1px solid var(--accent);
+    }
+    .badge.neutral { background: transparent; color: var(--muted); border-color: var(--border); }
+
+    .editor-wrap { flex: 1;
+      display: flex; background: #080406; min-height: 450px; position: relative;
+    }
+    #lineNumbers {
+      width: 48px; padding: 15px 0; background: #0c0608;
+      border-right: 1px solid var(--border); color: var(--muted);
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 0.9rem; line-height: 1.55; text-align: right;
+      user-select: none; overflow: hidden; flex-shrink: 0;
+    }
+    .ln-row { padding-right: 8px; height: 1.55em; line-height: 1.55em; }
+    .ln-row.ln-err {
+      background: rgba(225, 29, 72, 0.25); color: #ff2e5b;
+      border-left: 3px solid #ff2e5b; font-weight: 800;
+    }
+    .ln-row.ln-warn {
+      background: rgba(251, 191, 36, 0.16); color: #fbbf24;
+      border-left: 3px solid #fbbf24; font-weight: 700;
+    }
+    textarea#codeInput {
+      flex: 1; width: 100%; min-height: 450px; background: transparent; color: #f3dfe4;
+      border: none; outline: none; padding: 15px;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 0.9rem; line-height: 1.55; resize: vertical; white-space: pre; overflow-x: auto;
+    }
+
+    /* Optional Collapsible stdin */
+    .stdin-toggle {
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+      padding: 3px 9px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
+    }
+    .stdin-toggle:hover, .stdin-toggle.open { border-color: var(--accent-bright); color: var(--accent-bright); }
+    .stdin-drawer {
+      display: none; padding: 10px 14px; border-bottom: 1px solid var(--border); background: #0c0608;
+    }
+    .stdin-drawer.open { display: block; }
+    .stdin-drawer textarea {
+      width: 100%; min-height: 54px; background: #060304; border: 1px solid var(--border);
+      border-radius: 6px; padding: 7px 10px; color: var(--text); font-family: monospace;
+      font-size: 0.82rem; outline: none; resize: vertical;
+    }
+    .stdin-drawer textarea:focus { border-color: var(--accent-bright); }
+    .stdin-hint { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+
+    .toolbar {
+      padding: 10px 14px; background: var(--panel-2); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    }
+    .samples { display: flex; gap: 5px; flex-wrap: wrap; }
+    .chip {
+      background: var(--panel); color: var(--text); border: 1px solid var(--border);
+      padding: 5px 9px; border-radius: 6px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent-bright); color: var(--accent-bright); }
+
+    .console {
+      background: #060304; padding: 14px; min-height: 165px; max-height: 230px; overflow-y: auto;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 0.86rem; color: #f8e3e8; white-space: pre-wrap;
+    }
+    .console-err { color: var(--accent-bright); }
+    .console-dim { color: var(--muted); }
+
+    .confidence-bar-wrap { padding: 8px 14px; border-bottom: 1px solid var(--border); background: #0f070a; }
+    .bar-bg { height: 5px; width: 100%; background: #231217; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-deep), var(--accent-bright)); transition: width 0.2s ease; }
+
+    .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--border); }
+    .stat { padding: 9px 12px; border-right: 1px solid var(--border); }
+    .stat:last-child { border-right: none; }
+    .stat-label { font-size: 0.68rem; text-transform: uppercase; color: var(--muted); }
+    .stat-val { font-size: 1.05rem; font-weight: 900; }
+    .stat-val.err { color: var(--accent-bright); }
+    .stat-val.warn { color: var(--gold); }
+
+    .issues-list { padding: 12px; display: flex; flex-direction: column; gap: 8px; max-height: 195px; overflow-y: auto; }
+    .issue { padding: 8px 11px; border-radius: 7px; background: #0d0709; border-left: 3px solid var(--accent); font-size: 0.81rem; }
+    .issue.warning { border-left-color: var(--gold); }
+    .issue.clean { border-left-color: #777; }
+    .issue-head { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 2px; }
+    .issue-line { font-family: monospace; font-size: 0.72rem; color: var(--accent-bright); }
+    .issue-msg { color: #d6c3c8; }
+
+    /* DSA Mode Toggle + Compact (i) Info Button + Dry Run Panel */
+    .dsa-menu-wrap { position: relative; display: inline-flex; align-items: center; }
+    .dsa-menu-btn {
+      background: rgba(225,29,72,0.14); color: var(--accent-bright);
+      border: 1px solid var(--border-hot); padding: 5px 10px; border-radius: 6px;
+      font-size: 0.74rem; font-weight: 800; cursor: pointer; letter-spacing: 0.04em;
+    }
+    .dsa-menu-btn:hover, .dsa-menu-btn.open { box-shadow: var(--glow); border-color: var(--accent-bright); }
+    .dsa-menu-panel {
+      display: flex; position: absolute; left: 0; bottom: 38px; z-index: 30;
+      min-width: 255px; max-height: 360px; overflow-y: auto; padding: 10px; border-radius: 10px;
+      background: rgba(14, 7, 10, 0.98); border: 1px solid var(--border-hot);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.75), var(--glow);
+      flex-direction: column; gap: 6px;
+      opacity: 0; pointer-events: none;
+      transform-origin: 15% 100%;
+      transform: scale(0.15, 0.1) translateY(10px) skewX(4deg);
+      filter: blur(5px);
+      transition:
+        opacity 0.22s ease,
+        transform 0.34s cubic-bezier(0.16, 1.15, 0.3, 1),
+        filter 0.24s ease;
+    }
+    .dsa-menu-panel.open {
+      opacity: 1; pointer-events: auto;
+      transform: scale(1, 1) translateY(0) skewX(0deg);
+      filter: blur(0px);
+    }
+    .dsa-menu-panel .chip { width: 100%; text-align: left; font-size: 0.7rem; padding: 4px 7px; }
+    .dsa-cat {
+      font-size: 0.62rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--gold); margin: 6px 0 2px;
+      padding-bottom: 2px; border-bottom: 1px dashed var(--border);
+    }
+    .dsa-cat:first-child { margin-top: 0; }
+    .dsa-menu-panel .dsa-toggle { width: 100%; justify-content: space-between; margin-top: 4px; }
+
+    .dsa-toggle {
+      display: inline-flex; align-items: center; gap: 6px;
+      cursor: pointer; user-select: none; font-size: 0.72rem; font-weight: 800;
+      color: var(--muted); padding: 4px 10px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--panel);
+      transition: all 0.18s ease;
+    }
+    .dsa-toggle:hover { border-color: var(--border-hot); color: var(--text); }
+    .dsa-toggle input { accent-color: var(--accent-bright); cursor: pointer; width: 13px; height: 13px; }
+    .dsa-toggle.active {
+      border-color: var(--accent-bright); color: var(--accent-bright);
+      background: rgba(225,29,72,0.12); box-shadow: 0 0 12px rgba(225,29,72,0.2);
+    }
+
+    .info-btn {
+      display: none; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 1px solid var(--border-hot); background: rgba(225,29,72,0.14);
+      color: var(--accent-bright); font-family: Georgia, serif; font-style: italic;
+      font-weight: 900; font-size: 0.78rem; cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .info-btn.visible { display: inline-flex; }
+    .info-btn:hover { transform: scale(1.08); box-shadow: var(--glow); }
+
+    .dsa-drawer {
+      display: block; padding: 0 14px; border-bottom: 0 solid var(--border);
+      background: rgba(10, 5, 7, 0.96); font-size: 0.78rem;
+      max-height: 0; overflow: hidden; opacity: 0;
+      transform-origin: 82% 0%;
+      transform: scale(0.08, 0.05) translateY(-10px) skewX(-6deg);
+      filter: blur(6px);
+      pointer-events: none;
+      transition:
+        max-height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.28s ease,
+        transform 0.44s cubic-bezier(0.16, 1.15, 0.3, 1),
+        filter 0.3s ease,
+        border-bottom-width 0.2s ease;
+    }
+    .dsa-drawer.open {
+      padding: 12px 14px; border-bottom-width: 1px;
+      max-height: 240px; overflow-y: auto; opacity: 1;
+      transform: scale(1, 1) translateY(0) skewX(0deg);
+      filter: blur(0px);
+      pointer-events: auto;
+    }
+    .dsa-drawer.open .dsa-step {
+      animation: genieStep 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .dsa-drawer.open .dsa-step:nth-child(2) { animation-delay: 0.06s; }
+    .dsa-drawer.open .dsa-step:nth-child(3) { animation-delay: 0.12s; }
+    .dsa-drawer.open .dsa-step:nth-child(4) { animation-delay: 0.18s; }
+    .dsa-drawer.open .dsa-step:nth-child(5) { animation-delay: 0.24s; }
+    .dsa-drawer.open .dsa-step:nth-child(n+6) { animation-delay: 0.28s; }
+    @keyframes genieStep {
+      from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .info-btn.genie-active {
+      box-shadow: 0 0 18px var(--accent-bright);
+      transform: scale(1.12);
+    }
+    .dsa-sec-title {
+      font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--accent-bright); margin: 0 0 5px;
+    }
+    .dsa-explain { color: #e6d3d8; line-height: 1.45; margin-bottom: 10px; }
+    .dsa-steps { display: flex; flex-direction: column; gap: 4px; font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.74rem; }
+    .dsa-step {
+      padding: 4px 8px; border-radius: 5px; background: var(--panel-2);
+      border-left: 2px solid var(--border-hot); color: #f3dfe4;
+    }
+    .dsa-step b { color: var(--gold); }
+
+    /* === MEGA UPGRADE STYLES (matches Blood Gold / Crimson / Obsidian) === */
+    .bigo-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .bigo-badge {
+      font-size: 0.66rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      border: 1px solid var(--border-hot); background: rgba(225,29,72,0.14); color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+    .perf-badge {
+      font-size: 0.65rem; font-family: "JetBrains Mono", monospace; color: var(--muted);
+      margin-left: auto;
+    }
+    .playback-bar {
+      display: flex; align-items: center; gap: 5px; margin: 8px 0 6px;
+      padding: 5px 8px; border-radius: 7px; background: var(--panel); border: 1px solid var(--border);
+    }
+    .pb-btn {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 5px; padding: 2px 8px; font-size: 0.68rem; font-weight: 800; cursor: pointer;
+    }
+    .pb-btn:hover { border-color: var(--accent-bright); color: var(--accent-bright); }
+    .pb-speed { width: 65px; accent-color: var(--accent-bright); cursor: pointer; margin-left: auto; }
+    .dsa-step.active-step {
+      border-left: 3px solid var(--gold); background: rgba(245,158,11,0.14);
+      box-shadow: 0 0 10px rgba(245,158,11,0.18); transform: scale(1.01);
+    }
+    .dsa-viz {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+      padding: 7px 8px; margin-bottom: 8px; border-radius: 7px;
+      background: #090406; border: 1px dashed var(--border); min-height: 30px;
+    }
+    .viz-box {
+      padding: 3px 9px; border-radius: 5px; font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem; font-weight: 800; color: #fff;
+      background: linear-gradient(135deg, rgba(225,29,72,0.35), rgba(127,29,29,0.5));
+      border: 1px solid var(--border-hot);
+    }
+    .viz-arrow { color: var(--gold); font-weight: 900; font-size: 0.72rem; }
+    .watch-table {
+      width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.7rem;
+      font-family: "JetBrains Mono", monospace;
+    }
+    .watch-table th, .watch-table td {
+      padding: 3px 6px; border: 1px solid var(--border); text-align: left;
+    }
+    .watch-table th { color: var(--gold); background: var(--panel); }
+    .quiz-box {
+      margin-top: 8px; padding: 6px 8px; border-radius: 6px;
+      background: rgba(245,158,11,0.08); border-left: 2px solid var(--gold);
+      font-size: 0.72rem; color: #fde68a;
+    }
+    .baby-badge {
+      display: inline-block; font-size: 0.64rem; font-weight: 800; padding: 1px 6px;
+      border-radius: 4px; background: rgba(245,158,11,0.22); color: var(--gold); margin-right: 5px;
+    }
+    .mini-tool-btn {
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 8px; font-size: 0.68rem; font-weight: 700; cursor: pointer;
+    }
+    .mini-tool-btn:hover { border-color: var(--accent-bright); color: var(--text); }
+    body.zen-mode .grid { grid-template-columns: 1fr !important; }
+    body.zen-mode .grid > div:last-child { display: none; }
+
+    /* === BATCH 1 SUPER-UPGRADE STYLES === */
+    :root[data-theme="cyan"] {
+      --accent: #0891b2; --accent-bright: #22d3ee; --gold: #67e8f9;
+      --border-hot: rgba(34,211,238,0.45); --glow: 0 0 18px rgba(34,211,238,0.28);
+    }
+    :root[data-theme="emerald"] {
+      --accent: #059669; --accent-bright: #34d399; --gold: #a7f3d0;
+      --border-hot: rgba(52,211,153,0.45); --glow: 0 0 18px rgba(52,211,153,0.28);
+    }
+    :root[data-theme="noir"] {
+      --accent: #b45309; --accent-bright: #f59e0b; --gold: #fde68a;
+      --border-hot: rgba(245,158,11,0.45); --glow: 0 0 18px rgba(245,158,11,0.28);
+    }
+
+    .editor-status {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 12px; font-size: 0.66rem; font-family: "JetBrains Mono", monospace;
+      color: var(--muted); border-top: 1px solid var(--border); background: #0a0507;
+    }
+    .drop-active { outline: 2px dashed var(--accent-bright) !important; outline-offset: -4px; }
+
+    .bs-modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 999;
+      background: rgba(5, 2, 4, 0.78); backdrop-filter: blur(6px);
+      align-items: flex-start; justify-content: center; padding-top: 10vh;
+    }
+    .bs-modal-backdrop.open { display: flex; }
+    .bs-modal {
+      width: min(520px, 92vw); border-radius: 12px;
+      background: #12080c; border: 1px solid var(--border-hot);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.85), var(--glow); overflow: hidden;
+    }
+    .bs-modal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      font-size: 0.75rem; font-weight: 800; color: var(--gold); letter-spacing: 0.06em;
+    }
+    .bs-cmd-input {
+      width: 100%; padding: 12px 14px; border: 0; border-bottom: 1px solid var(--border);
+      background: #0b0407; color: var(--text); font-size: 0.85rem; outline: none;
+      font-family: "JetBrains Mono", monospace;
+    }
+    .bs-modal-list { max-height: 290px; overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 3px; }
+    .bs-modal-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 10px; border-radius: 7px; cursor: pointer;
+      font-size: 0.78rem; color: #f3dfe4; background: transparent; border: 0; width: 100%; text-align: left;
+    }
+    .bs-modal-item:hover { background: rgba(225,29,72,0.18); color: #fff; }
+    .bs-modal-tag { font-size: 0.64rem; color: var(--gold); opacity: 0.85; font-family: "JetBrains Mono", monospace; }
+    .realworld-tag {
+      margin-top: 6px; font-size: 0.7rem; color: #e6d3d8;
+      padding: 4px 8px; border-radius: 5px; background: rgba(225,29,72,0.1);
+      border-left: 2px solid var(--accent-bright);
+    }
+    .notes-area {
+      width: 100%; min-height: 180px; padding: 12px; border: 0;
+      background: #0b0407; color: var(--text); resize: vertical; outline: none;
+      font-family: "JetBrains Mono", monospace; font-size: 0.8rem; line-height: 1.5;
+    }
+
+    /* === BATCH 2: VISUALIZERS & DEBUGGING === */
+    .viz-svg-wrap {
+      width: 100%; overflow-x: auto; padding: 6px 0; text-align: center;
+    }
+    .viz-svg-wrap svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+    .viz-hex {
+      font-size: 0.6rem; color: var(--muted); display: block; text-align: center;
+      font-family: "JetBrains Mono", monospace; margin-top: 2px;
+    }
+    .viz-node-col { display: inline-flex; flex-direction: column; align-items: center; }
+    .callstack-tower {
+      display: flex; flex-direction: column-reverse; gap: 3px; width: 100%;
+      max-height: 110px; overflow-y: auto; padding: 4px;
+    }
+    .cs-frame {
+      padding: 3px 8px; border-radius: 5px; font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem; color: #fde68a; background: rgba(245,158,11,0.12);
+      border: 1px solid rgba(245,158,11,0.38); text-align: center;
+    }
+    .sort-bars {
+      display: flex; align-items: flex-end; justify-content: center; gap: 5px;
+      height: 68px; width: 100%; padding: 4px 8px;
+    }
+    .sort-bar {
+      width: 22px; border-radius: 4px 4px 0 0; position: relative;
+      background: linear-gradient(180deg, var(--accent-bright), var(--accent));
+      border: 1px solid var(--border-hot); transition: height 0.35s ease, background 0.25s;
+    }
+    .sort-bar span {
+      position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+      font-size: 0.6rem; color: var(--gold); font-family: "JetBrains Mono", monospace;
+    }
+    .hash-buckets {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+      gap: 5px; width: 100%;
+    }
+    .hb-cell {
+      padding: 4px 6px; border-radius: 5px; background: var(--panel);
+      border: 1px solid var(--border); font-family: "JetBrains Mono", monospace;
+      font-size: 0.66rem; color: #f3dfe4;
+    }
+    .hb-cell b { color: var(--gold); }
+    .trie-path {
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+      font-family: "JetBrains Mono", monospace; font-size: 0.72rem;
+    }
+    .trie-char {
+      width: 26px; height: 26px; border-radius: 50%; display: inline-flex;
+      align-items: center; justify-content: center; font-weight: 800; color: #fff;
+      background: rgba(225,29,72,0.28); border: 1px solid var(--border-hot);
+    }
+    .viz-dual-label {
+      width: 100%; font-size: 0.62rem; color: var(--gold); font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.06em; margin: 4px 0 2px;
+    }
+
+    /* === BATCH 3: EDITOR POLISH === */
+    .tab-bar {
+      display: flex; align-items: center; gap: 4px; padding: 6px 10px 0;
+      background: #0a0507; border-bottom: 1px solid var(--border); overflow-x: auto;
+    }
+    .ed-tab {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+      border-radius: 7px 7px 0 0; font-family: "JetBrains Mono", monospace; font-size: 0.7rem;
+      color: var(--muted); background: #14090d; border: 1px solid var(--border);
+      border-bottom: 0; cursor: pointer; white-space: nowrap;
+    }
+    .ed-tab.active { color: var(--gold); background: #1a0c11; border-color: var(--border-hot); }
+    .ed-tab-close { opacity: 0.6; font-weight: 900; padding: 0 2px; }
+    .ed-tab-close:hover { color: var(--accent-bright); opacity: 1; }
+    .ed-tab-add {
+      padding: 4px 9px; border-radius: 6px; border: 1px dashed var(--border);
+      background: transparent; color: var(--gold); font-size: 0.7rem; font-weight: 800; cursor: pointer;
+    }
+    .find-bar {
+      display: none; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 6px 10px; background: #12080c; border-bottom: 1px solid var(--border);
+    }
+    .find-bar.open { display: flex; }
+    .find-input {
+      background: #090406; color: var(--text); border: 1px solid var(--border);
+      border-radius: 5px; padding: 3px 8px; font-size: 0.72rem;
+      font-family: "JetBrains Mono", monospace; outline: none; width: 135px;
+    }
+    .ligatures-off { font-variant-ligatures: none !important; }
+    .ligatures-on { font-variant-ligatures: normal !important; }
+
+    /* === BATCH 4: LEARNING & PRACTICE === */
+    .learn-modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      z-index: 9999; align-items: center; justify-content: center; padding: 16px;
+    }
+    .learn-modal-bg.open { display: flex; }
+    .learn-modal {
+      width: 100%; max-width: 720px; max-height: 85vh; overflow-y: auto;
+      background: #12080c; border: 1px solid var(--border-hot); border-radius: 12px;
+      padding: 16px; color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+    }
+    .learn-head {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px;
+    }
+    .learn-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .learn-tab {
+      padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: #1a0c11; color: var(--muted); font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .learn-tab.active { color: var(--gold); border-color: var(--border-hot); background: rgba(245,158,11,0.12); }
+    .learn-pane { display: none; font-size: 0.78rem; line-height: 1.5; }
+    .learn-pane.active { display: block; }
+    .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .learn-card {
+      background: #090406; border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+    }
+    .learn-card h4 { margin: 0 0 6px; color: var(--gold); font-size: 0.75rem; text-transform: uppercase; }
+    .quiz-opt {
+      display: block; width: 100%; text-align: left; margin-top: 6px; padding: 7px 10px;
+      border-radius: 6px; border: 1px solid var(--border); background: #1a0c11;
+      color: var(--text); font-family: "JetBrains Mono", monospace; font-size: 0.72rem; cursor: pointer;
+    }
+    .quiz-opt:hover { border-color: var(--gold); }
+    .quiz-opt.ok { border-color: #22c55e; background: rgba(34,197,94,0.18); color: #bbf7d0; }
+    .quiz-opt.bad { border-color: #ef4444; background: rgba(239,68,68,0.18); color: #fecaca; }
+
+    /* === BATCH 5: EXPORT & DIFF === */
+    .diff-box {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      font-family: "JetBrains Mono", monospace; font-size: 0.68rem;
+    }
+    .diff-col {
+      background: #090406; border: 1px solid var(--border); border-radius: 6px;
+      padding: 8px; max-height: 220px; overflow: auto; white-space: pre-wrap;
+    }
+    .diff-col h5 { margin: 0 0 6px; color: var(--gold); font-size: 0.68rem; }
+    .diff-add { background: rgba(34,197,94,0.18); color: #bbf7d0; display: block; }
+    .diff-del { background: rgba(239,68,68,0.18); color: #fecaca; display: block; }
+
+    /* === DSA BOOK: PDF-STYLE READER === */
+    .book-modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+      z-index: 10000; align-items: center; justify-content: center; padding: 14px;
+    }
+    .book-modal-bg.open { display: flex; }
+    .book-shell {
+      width: 100%; max-width: 1020px; height: 88vh; display: flex; flex-direction: column;
+      background: #12080c; border: 1px solid var(--border-hot); border-radius: 12px;
+      overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,0.85);
+    }
+    .book-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; background: #0a0507; border-bottom: 1px solid var(--border);
+    }
+    .book-body { flex: 1; display: grid; grid-template-columns: 230px 1fr; min-height: 0; }
+    .book-sidebar {
+      background: #0d0609; border-right: 1px solid var(--border); overflow-y: auto; padding: 10px;
+    }
+    .book-ch-btn {
+      display: block; width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 4px;
+      border-radius: 7px; border: 1px solid transparent; background: transparent;
+      color: var(--muted); font-size: 0.74rem; cursor: pointer; line-height: 1.3;
+    }
+    .book-ch-btn:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+    .book-ch-btn.active {
+      background: rgba(245,158,11,0.14); border-color: var(--border-hot);
+      color: var(--gold); font-weight: 700;
+    }
+    .book-viewer {
+      background: #222; overflow-y: auto; padding: 24px 18px;
+      display: flex; justify-content: center;
+    }
+    .pdf-page {
+      width: 100%; max-width: 680px; min-height: 100%; background: #fdfdfc; color: #18181b;
+      padding: 34px 38px; border-radius: 4px; box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+      font-family: Georgia, "Times New Roman", serif; line-height: 1.65;
+    }
+    .pdf-page-meta {
+      display: flex; justify-content: space-between; font-family: system-ui, sans-serif;
+      font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: #71717a; border-bottom: 1px solid #e4e4e7; padding-bottom: 8px; margin-bottom: 18px;
+    }
+    .pdf-page h2 { margin: 0 0 10px; font-size: 1.55rem; color: #09090b; font-family: system-ui, sans-serif; }
+    .pdf-page h3 { margin: 18px 0 6px; font-size: 1.02rem; color: #9f1239; font-family: system-ui, sans-serif; }
+    .pdf-page p { margin: 0 0 10px; font-size: 0.95rem; }
+    .pdf-page ul { margin: 6px 0 12px; padding-left: 20px; font-size: 0.92rem; }
+    .pdf-page li { margin-bottom: 5px; }
+    .pdf-box {
+      background: #f4f4f5; border-left: 4px solid #e11d48; padding: 10px 14px;
+      margin: 12px 0; border-radius: 0 6px 6px 0; font-family: system-ui, sans-serif; font-size: 0.86rem;
+    }
+    .pdf-diagram {
+      background: #18181b; color: #fde68a; padding: 12px 14px; border-radius: 6px;
+      font-family: "JetBrains Mono", monospace; font-size: 0.78rem; white-space: pre; overflow-x: auto;
+      margin: 12px 0;
+    }
+    .book-nav-row {
+      display: flex; justify-content: space-between; margin-top: 26px; padding-top: 12px;
+      border-top: 1px solid #e4e4e7; font-family: system-ui, sans-serif;
+    }
+    .pdf-nav-btn {
+      padding: 6px 12px; border-radius: 6px; border: 1px solid #d4d4d8;
+      background: #fff; color: #18181b; font-size: 0.75rem; font-weight: 700; cursor: pointer;
+    }
+    .pdf-nav-btn:hover:not(:disabled) { background: #18181b; color: #fff; }
+    .pdf-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    @media (max-width: 720px) {
+      .book-body { grid-template-columns: 1fr; grid-template-rows: 130px 1fr; }
+      .book-sidebar { border-right: 0; border-bottom: 1px solid var(--border); }
+      .pdf-page { padding: 20px 18px; }
+    }
+
+    footer { text-align: center; padding: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.82rem; }
+    footer a { color: var(--accent-bright); text-decoration: none; font-weight: 700; }
+  </style>
+  <link rel="stylesheet" href="navbar.css" />
+  <link rel="stylesheet" href="blackstroke-fx.css" />
+  <link rel="stylesheet" href="blackstroke-v5.css" />
+  <link rel="stylesheet" href="bs-v5-term.css" />
+  <link rel="stylesheet" href="bs-v5-intel.css" />
+  <link rel="stylesheet" href="bs-v5-compiler-fix.css" />
+  <link rel="stylesheet" href="bs-v5-perf.css" />
+  <link rel="stylesheet" href="bs-v5-ops.css" />
+  <link rel="stylesheet" href="bs-v5-final.css" />
+  <script src="bs-mute-boot-toasts.js"></script>
+  <script src="bs-p1-guards.js"></script>
+  <script src="bs-p2-hub.js"></script>
+  <script src="bs-p3-compiler.js"></script>
+  <script src="bs-p4-range.js"></script>
+</head>
+<body>
+  <header id="siteHeader" class="topbar">
+  <a href="index.html" class="brand"><div class="brand-dot"></div>BLACK<b>STROKE</b></a>
+  <nav class="nav-pills">
+    <a href="index.html">Home</a>
+    <a href="index.html#roster">Roster</a>
+    <a href="index.html#campaigns">CTFs</a>
+    <a href="https://github.com/team-blackstroke" target="_blank" rel="noopener">GitHub</a>
+    <a href="learn.html">Learn</a>
+        <a href="tools.html">CTF TOOLS</a>
+      <a href="labs.html">LABS</a>
+  </nav>
+  <div class="nav-right">
+    <select id="themeSelect" class="theme-sel" title="Switch Theme">
+      <option value="crimson">Crimson</option>
+      <option value="gold">Blood Gold</option>
+      <option value="obsidian">Obsidian</option>
+      <option value="violet">Ash Violet</option>
+    </select>
+    <a href="#" class="compiler-cta" onclick="event.preventDefault()">Compiler</a>
+  </div>
+</header>
+
+  <main>
+    <section class="grid">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Code Editor</span>
+          <span id="langBadge" class="badge neutral">Awaiting Input</span>
+        </div>
+                <div id="tabBar" class="tab-bar"></div>
+        <div id="findBar" class="find-bar">
+          <input id="findQuery" class="find-input" placeholder="Find..." oninput="updateFindCount()" />
+          <input id="replaceQuery" class="find-input" placeholder="Replace with..." />
+          <button class="pb-btn" type="button" onclick="findNext()">Next</button>
+          <button class="pb-btn" type="button" onclick="replaceOne()">Replace</button>
+          <button class="pb-btn" type="button" onclick="replaceAll()">All</button>
+          <span id="findCount" style="font-size:0.65rem;color:var(--muted);margin-left:auto;">0 matches</span>
+          <button class="pb-btn" type="button" onclick="toggleFindBar()">✕</button>
+        </div>
+        <div class="editor-wrap"><div id="lineNumbers">1</div><textarea id="codeInput" spellcheck="false" placeholder="Paste C, C++, Python, Java, JS, SQL, Bash, Kali, or CMD/PowerShell..."></textarea></div>
+        <div class="toolbar">
+          <div class="samples">
+            <button class="chip" onclick="loadSample('c')">C</button>
+            <button class="chip" onclick="loadSample('cpp')">C++</button>
+            <button class="chip" onclick="loadSample('python')">Python</button>
+            <button class="chip" onclick="loadSample('java')">Java</button>
+            <button class="chip" onclick="loadSample('js')">JS</button>
+            <button class="chip" onclick="loadSample('sql')">SQL</button>
+            <button class="chip" onclick="loadSample('bash')">Bash</button>
+            <button class="chip" onclick="loadSample('kali')">Kali</button>
+            <button class="chip" onclick="loadSample('ps')">CMD/PS</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div class="dsa-menu-wrap">
+              <button id="dsaMenuBtn" class="dsa-menu-btn" type="button">DSA ▾</button>
+              <div id="dsaMenuPanel" class="dsa-menu-panel">
+                <div class="dsa-cat">Linear</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+                  <button class="chip" onclick="loadDSA('array');closeDsaMenu()">Array</button>
+                  <button class="chip" onclick="loadDSA('linkedlist');closeDsaMenu()">Linked List</button>
+                  <button class="chip" onclick="loadDSA('doublyll');closeDsaMenu()">Doubly LL</button>
+                  <button class="chip" onclick="loadDSA('stack');closeDsaMenu()">Stack</button>
+                  <button class="chip" onclick="loadDSA('queue');closeDsaMenu()">Queue</button>
+                  <button class="chip" onclick="loadDSA('deque');closeDsaMenu()">Deque</button>
+                </div>
+                <div class="dsa-cat">Trees &amp; Heaps</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+                  <button class="chip" onclick="loadDSA('tree');closeDsaMenu()">Binary Tree</button>
+                  <button class="chip" onclick="loadDSA('bst');closeDsaMenu()">BST</button>
+                  <button class="chip" onclick="loadDSA('exprtree');closeDsaMenu()">Expr Tree</button>
+                  <button class="chip" onclick="loadDSA('avl');closeDsaMenu()">AVL Tree</button>
+                  <button class="chip" onclick="loadDSA('btree');closeDsaMenu()">B-Tree</button>
+                  <button class="chip" onclick="loadDSA('trie');closeDsaMenu()">Trie</button>
+                  <button class="chip" onclick="loadDSA('heap');closeDsaMenu()">Min-Heap</button>
+                  <button class="chip" onclick="loadDSA('maxheap');closeDsaMenu()">Max-Heap</button>
+                </div>
+                <div class="dsa-cat">Hashing &amp; Graphs</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+                  <button class="chip" onclick="loadDSA('hashmap');closeDsaMenu()">Hash Map</button>
+                  <button class="chip" onclick="loadDSA('graph');closeDsaMenu()">Graph (BFS)</button>
+                  <button class="chip" onclick="loadDSA('dfs');closeDsaMenu()">Graph (DFS)</button>
+                  <button class="chip" onclick="loadDSA('dsu');closeDsaMenu()">Union-Find</button>
+                </div>
+                <div class="dsa-cat">Core Algorithms</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+                  <button class="chip" onclick="loadDSA('binsearch');closeDsaMenu()">Binary Search</button>
+                  <button class="chip" onclick="loadDSA('linsearch');closeDsaMenu()">Linear Search</button>
+                  <button class="chip" onclick="loadDSA('bubblesort');closeDsaMenu()">Bubble Sort</button>
+                  <button class="chip" onclick="loadDSA('mergesort');closeDsaMenu()">Merge Sort</button>
+                  <button class="chip" onclick="loadDSA('quicksort');closeDsaMenu()">Quick Sort</button>
+                  <button class="chip" onclick="loadDSA('dijkstra');closeDsaMenu()">Dijkstra</button>
+                  <button class="chip" onclick="loadDSA('fib');closeDsaMenu()">Fibonacci</button>
+                </div>
+                <label id="babyToggleWrap" class="dsa-toggle" style="margin-top:4px;" title="Explain all code like you're 6 years old!"><span>Baby Mode (ELI6)</span><input type="checkbox" id="babyModeBox" /></label>
+                <label id="dsaToggleWrap" class="dsa-toggle" title="Enable live DSA dry run & explanation"><span>DSA Mode</span><input type="checkbox" id="dsaModeBox" /></label>
+              </div>
+            </div>
+                        <button class="mini-tool-btn" type="button" onclick="formatCode()" title="Auto-indent { } blocks">Format</button><button class="mini-tool-btn" type="button" onclick="toggleFindBar()" title="Find & Replace">Find</button><button class="mini-tool-btn" type="button" onclick="quickFixCode()" title="Auto-fix missing ; or braces">Fix</button><button class="mini-tool-btn" type="button" onclick="undoSnap()" title="Undo snapshot">↶</button><button class="mini-tool-btn" type="button" onclick="redoSnap()" title="Redo snapshot">↷</button><button class="mini-tool-btn" type="button" onclick="toggleLigatures()" title="Toggle font ligatures">Lig</button><button class="mini-tool-btn" type="button" onclick="openLearnModal()" title="Learning & Practice Drawer">Learn</button><button class="mini-tool-btn" type="button" onclick="openExportModal()" title="Export, Diff & Backup">Export</button>
+            <button class="mini-tool-btn" type="button" onclick="changeFont(-1)" title="Smaller font">A-</button><button class="mini-tool-btn" type="button" onclick="changeFont(1)" title="Larger font">A+</button><button class="mini-tool-btn" type="button" onclick="saveSnippet()" title="Save snippet">Save</button><button class="mini-tool-btn" type="button" onclick="openSavedModal()" title="Manage saved snippets">Library</button><button class="mini-tool-btn" type="button" onclick="openNotesModal()" title="Quick Notes">Notes</button><button class="mini-tool-btn" type="button" onclick="openCmdPalette()" title="Quick Menu">Menu</button>
+            <button class="mini-tool-btn" type="button" onclick="shareCodeLink()" title="Copy shareable URL link">Share</button>
+            <button class="mini-tool-btn" type="button" onclick="downloadCode()" title="Download code file">Export</button>
+            <button class="mini-tool-btn" type="button" onclick="document.body.classList.toggle('zen-mode')" title="Toggle Zen Focus Mode">⛶</button>
+            <button class="chip" onclick="clearCode()">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Live Output Console</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button id="dsaInfoBtn" class="info-btn" type="button" title="View DSA Dry Run & How It Works">i</button><button class="mini-tool-btn" type="button" onclick="copyConsoleOut()" title="Copy output" style="padding:2px 7px;font-size:0.65rem;">Copy</button><button id="stdinToggle" class="stdin-toggle" type="button">+ stdin</button>
+              <span id="execMode" style="font-size:0.72rem;color:var(--accent-bright);font-weight:800;">IDLE</span>
+            </div>
+          </div>
+          <div id="dsaDrawer" class="dsa-drawer">
+            <div class="bigo-row">
+              <span id="bigoTime" class="bigo-badge">Time: O(1)</span>
+              <span id="bigoSpace" class="bigo-badge">Space: O(1)</span>
+              <span id="perfBadge" class="perf-badge">0 steps • 0ms</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;"><div class="dsa-sec-title" style="margin:0;">How It Works</div><button class="pb-btn" type="button" onclick="speakExplanation()" title="Read explanation aloud">🔊 Read</button></div>
+            <div id="dsaExplain" class="dsa-explain">Enable DSA Mode and run a snippet to see how the data structure works.</div><div id="realWorldTag" class="realworld-tag"></div>
+            <div class="dsa-sec-title">Visual Snapshot</div>
+            <div id="dsaViz" class="dsa-viz"><span style="color:var(--muted);font-size:0.7rem;">Run a Stack, Queue, Linked List, or Heap to see live blocks here.</span></div>
+            <div id="callStackWrap" style="display:none;"><div class="dsa-sec-title">Call-Stack Tower</div><div id="callStackTower" class="callstack-tower"></div></div>
+            <div class="playback-bar">
+              <button class="pb-btn" type="button" onclick="pbStep(-1)">◀ Prev</button>
+              <button id="pbPlayBtn" class="pb-btn" type="button" onclick="pbTogglePlay()">▶ Play</button>
+              <button class="pb-btn" type="button" onclick="pbStep(1)">Next ▶</button>
+              <span id="pbCounter" style="font-size:0.66rem;color:var(--muted);margin-left:4px;">0/0</span>
+              <input id="pbSpeed" class="pb-speed" type="range" min="150" max="1200" step="50" value="550" title="Playback speed" />
+            </div>
+            <div class="dsa-sec-title">Live Dry Run Trace</div>
+            <div id="dsaSteps" class="dsa-steps"></div>
+            <div id="dsaQuiz" class="quiz-box"></div>
+          </div>
+          <div id="stdinDrawer" class="stdin-drawer">
+            <div id="varInputs" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;"></div>
+            <div class="stdin-hint">Labeled inputs auto-detected from your cin / scanf / input() variables (supports int, float, char &amp; string).</div>
+          </div>
+          <div id="consoleOut" class="console"><span class="console-dim">Output will appear here live as you type — no F11 required.</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Static Diagnostics</span>
+            <span id="confidenceText" style="font-size:0.74rem;color:var(--muted);font-weight:700;">0%</span>
+          </div>
+          <div class="confidence-bar-wrap"><div class="bar-bg"><div id="barFill" class="bar-fill"></div></div></div>
+          <div class="stats-bar">
+            <div class="stat"><div class="stat-label">Errors</div><div id="errCount" class="stat-val">0</div></div>
+            <div class="stat"><div class="stat-label">Warnings</div><div id="warnCount" class="stat-val">0</div></div>
+            <div class="stat"><div class="stat-label">Lines</div><div id="lineCount" class="stat-val">0</div></div>
+          </div>
+          <div id="issuesList" class="issues-list">
+            <div class="issue clean"><div class="issue-head">Ready</div><div class="issue-msg">Syntax faults and security flags update on every keystroke.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>TEAM BLACKSTROKE · KARACHI, PK · <a href="mailto:team.blackstroke@gmail.com">team.blackstroke@gmail.com</a></footer>
+
+  <script>
+    const header = document.getElementById("siteHeader");
+    window.addEventListener("scroll", () => header.classList.toggle("scrolled", window.scrollY > 24));
+
+    const sel = document.getElementById("themeSelect");
+    const saved = localStorage.getItem("bs_theme") || "crimson";
+    document.documentElement.setAttribute("data-theme", saved);
+    sel.value = saved;
+    sel.addEventListener("change", () => { document.documentElement.setAttribute("data-theme", sel.value); localStorage.setItem("bs_theme", sel.value); });
+
+    const stdinToggle = document.getElementById("stdinToggle");
+    const stdinDrawer = document.getElementById("stdinDrawer");
+    stdinToggle.addEventListener("click", () => {
+      stdinDrawer.classList.toggle("open");
+      stdinToggle.classList.toggle("open");
+      stdinToggle.textContent = stdinDrawer.classList.contains("open") ? "− stdin" : "+ stdin";
+    });
+
+    const input = document.getElementById("codeInput");
+    const stdinInput = document.getElementById("stdinInput");
+    const langBadge = document.getElementById("langBadge");
+    const execMode = document.getElementById("execMode");
+    const consoleOut = document.getElementById("consoleOut");
+    const confidenceText = document.getElementById("confidenceText");
+    const barFill = document.getElementById("barFill");
+    const errCount = document.getElementById("errCount");
+    const warnCount = document.getElementById("warnCount");
+    const lineCount = document.getElementById("lineCount");
+    const issuesList = document.getElementById("issuesList");
+
+    const samples = {
+      c: `#include <stdio.h>\nint main(){\n  int a = 15;\n  int b = 27;\n  printf("Sum: %d\\n", a + b);\n  return 0;\n}`,
+      cpp: `#include <iostream>\nusing namespace std;\nint main(){\n  int x = 42;\n  cout << "Value: " << x << endl;\n  return 0;\n}`,
+      python: `a = 10\nb = 25\nprint("Result:", a + b)`,
+      java: `public class Main {\n  public static void main(String[] args) {\n    System.out.println("BLACKSTROKE Java Live!");\n  }\n}`,
+      js: `const team = "BLACKSTROKE";\nconsole.log("Live JS:", team);\nconsole.log("12 * 8 =", 12 * 8);`,
+      sql: `SELECT name, role FROM blackstroke_roster;`,
+      bash: `#!/bin/bash\necho "Launching recon..."`,
+      kali: `nmap -sC -sV 10.10.10.5`,
+      ps: `Write-Host "BLACKSTROKE PowerShell Live"`
+    };
+    function loadSample(k) { input.value = samples[k]; analyze(); }
+    // === Baby Mode (ELI6), Big-O, Playback, Shortcuts, Share, Export, Format & Saved Snippets ===
+    const babyModeBox = document.getElementById("babyModeBox");
+    const babyToggleWrap = document.getElementById("babyToggleWrap");
+    if (babyModeBox) {
+      babyModeBox.addEventListener("change", () => {
+        babyToggleWrap.classList.toggle("active", babyModeBox.checked);
+        if (babyModeBox.checked && !dsaModeBox.checked) {
+          dsaModeBox.checked = true;
+          dsaToggleWrap.classList.add("active");
+          dsaInfoBtn.classList.add("visible");
+        }
+        analyze();
+      });
+    }
+
+    function getBabyExplanation(code) {
+      if (/Union-Find|Disjoint Set|Union\(/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Union-Find (Group Tracker):</b> Imagine kids at school forming friend teams. <b>Union</b> joins two teams together, and <b>Find</b> checks if two kids are on the <b>same team</b>!";
+      if (/Dijkstra/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Dijkstra (Shortest Path):</b> Like a GPS looking for the fastest way to school. It always picks the <b>closest road next</b> until it reaches the end!";
+      if (/BFS/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Graph BFS (Level Search):</b> Like ripples in a pond! Using a waiting line (Queue), it visits all <b>closest neighbors first</b>, then the next ring out.";
+      if (/DFS/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Graph DFS (Deep Search):</b> Like exploring a maze by going <b>all the way down one path</b> until you hit a wall, then backing up to try another turn.";
+      if (/Trie/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Trie (Word Tree):</b> Like a spelling tree where every branch is one letter. To find the word <b>ctf</b>, you walk <code>c → t → f</code>—super fast for autocomplete!";
+      if (/Hash Map|HashMap|unordered_map/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Hash Map (Magic Locker):</b> Give it a name (key) and it jumps straight to that person's locker (value) in <b>one step</b>—no searching through everyone else!";
+      if (/B-Tree|maxKeys/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>B-Tree (Super Filing Cabinet):</b> Each folder holds several sorted numbers at once and keeps <b>all bottom folders at the same level</b>, so finding anything takes only a few flips.";
+      if (/AVL|Balance Factor/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>AVL Tree (Balanced Tree):</b> A tree that refuses to lean! If one side gets too tall, it gently <b>rotates branches</b> so left and right stay even and searches stay fast.";
+      if (/Expr Tree|Expression Tree/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Expression Tree (Math Tree):</b> Numbers sit at the bottom leaves and math signs (<code>+ - * /</code>) sit above them. It solves the leaves first, then combines upward!";
+      if (/BST|BST Sorted/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>BST (Sorting Tree):</b> Every branch follows one simple rule: <b>smaller numbers go left</b>, <b>bigger numbers go right</b>. Reading left-to-right prints them sorted!";
+      if (/\b(left|right|inorder|preorder|postorder)\b/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Binary Tree:</b> Every parent box can hold up to <b>two kids</b> (left and right). Recursion walks down the branches to visit every box once.";
+      if (/Doubly/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Doubly Linked List:</b> Like train cars holding hands with <b>both</b> the car in front and the car behind, so you can walk forward <i>and</i> backward!";
+      if (/\b(next|LinkedList|head)\b/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Linked List:</b> A treasure hunt! Each box holds a number and points a finger to the <b>next box</b> until the last one says STOP (NULL).";
+      if (/Deque|pop_front/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Deque (Two-Door Line):</b> A waiting line with doors at <b>both ends</b>—you can hop in or leave from the front <i>or</i> the back!";
+      if (/Min-Heap/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Min-Heap:</b> A magic toy box where the <b>smallest number</b> always floats right to the top so you can grab it first.";
+      if (/Max-Heap/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Max-Heap:</b> A magic toy box where the <b>biggest number</b> always floats right to the top so you can grab it first.";
+      if (/\b(priority_queue|PriorityQueue|heapq)\b/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Heap / Priority Queue:</b> A smart line where the most important item (smallest or biggest) always cuts to the very front!";
+      if (/\b(stack|Stack)\b/.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Stack (Pancake Pile):</b> You only add to the <b>top</b> and only eat from the <b>top</b>. Last in, first out (LIFO)!";
+      if (/\b(queue|Queue)\b/.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Queue (Slide Line):</b> Whoever gets in line <b>first</b> goes down the slide <b>first</b>. First in, first out (FIFO)!";
+      if (/Array/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Array (Egg Carton):</b> A row of numbered boxes sitting side-by-side. If you know the box number (index), you can open it instantly!";
+      if (/Binary Search|binsearch|mid/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Binary Search:</b> Like guessing a page in a book—open right in the <b>middle</b> and throw away the half you don't need every time!";
+      if (/Linear Search|linsearch/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Linear Search:</b> Checking every box <b>one by one</b> from start to finish until you spot the one you want.";
+      if (/Merge Sort/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Merge Sort:</b> Split a messy pile of cards in half over and over until they're tiny, then neatly <b>zip them back together</b> in order!";
+      if (/Quick Sort/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Quick Sort:</b> Pick one helper number (pivot). Put <b>smaller</b> numbers on its left and <b>bigger</b> ones on its right, then repeat!";
+      if (/Bubble Sort|swap/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Bubble Sort:</b> Compare two neighbors and <b>swap</b> them if they're out of order—big numbers slowly bubble up to the end!";
+      if (/Fibonacci|fib/i.test(code))
+        return "<span class='baby-badge'>ELI6</span> <b>Fibonacci:</b> A counting pattern where each new number is just the <b>previous two numbers added together</b>: 0, 1, 1, 2, 3, 5, 8!";
+      return "<span class='baby-badge'>ELI6</span> Your computer reads your instructions <b>one line at a time</b> like a recipe, saves numbers in labeled boxes, and prints the final answer!";
+    }
+
+    function getBigO(code) {
+      if (/\b(priority_queue|PriorityQueue|heapq|Dijkstra|Merge Sort|Quick Sort)\b/i.test(code)) return ["O(n log n) / O(log n)", "O(n)"];
+      if (/Binary Search|binsearch|mid|BST|AVL|B-Tree/i.test(code)) return ["O(log n)", "O(1)"];
+      if (/\b(stack|Stack|queue|Queue|Hash Map|HashMap|unordered_map)\b/i.test(code)) return ["O(1)", "O(n)"];
+      if (/Bubble Sort/i.test(code)) return ["O(n²)", "O(1)"];
+      return ["O(n)", "O(1)"];
+    }
+
+    function getQuizPrompt(code) {
+      if (/\b(stack|Stack)\b/.test(code)) return "💡 <b>Quick Quiz:</b> If you push 10, 20, then 30 — what pops out first?";
+      if (/\b(queue|Queue)\b/.test(code)) return "💡 <b>Quick Quiz:</b> If 10, 20, 30 join a queue — who leaves first?";
+      if (/\b(inorder|BST)\b/i.test(code)) return "💡 <b>Quick Quiz:</b> Which traversal order always prints a BST in sorted order?";
+      if (/Binary Search/i.test(code)) return "💡 <b>Quick Quiz:</b> Why does the array have to be sorted for Binary Search?";
+      return "💡 <b>Quick Quiz:</b> Can you predict the very last line of output before looking?";
+    }
+
+    // Playback state
+    let pbIndex = -1, pbTimer = null;
+    function pbStep(delta) {
+      const steps = document.querySelectorAll("#dsaSteps .dsa-step");
+      if (!steps.length) return;
+      steps.forEach(s => s.classList.remove("active-step"));
+      pbIndex = Math.max(0, Math.min(steps.length - 1, pbIndex + delta));
+      steps[pbIndex].classList.add("active-step");
+      steps[pbIndex].scrollIntoView({ block: "nearest", behavior: "smooth" });
+      document.getElementById("pbCounter").textContent = `${pbIndex + 1}/${steps.length}`;
+    }
+    function pbTogglePlay() {
+      const btn = document.getElementById("pbPlayBtn");
+      if (pbTimer) { clearInterval(pbTimer); pbTimer = null; btn.textContent = "▶ Play"; return; }
+      btn.textContent = "⏸ Pause";
+      const spd = Number(document.getElementById("pbSpeed").value || 550);
+      pbIndex = -1;
+      pbStep(1);
+      pbTimer = setInterval(() => {
+        const steps = document.querySelectorAll("#dsaSteps .dsa-step");
+        if (pbIndex >= steps.length - 1) { clearInterval(pbTimer); pbTimer = null; btn.textContent = "▶ Play"; return; }
+        pbStep(1);
+      }, spd);
+    }
+
+    // Format, Save, Share & Export
+    function formatCode() {
+      let indent = 0;
+      const lines = input.value.split("\n").map(l => {
+        const t = l.trim();
+        if (t.startsWith("}") && indent > 0) indent--;
+        const res = "  ".repeat(indent) + t;
+        if (t.endsWith("{")) indent++;
+        return res;
+      });
+      input.value = lines.join("\n");
+      localStorage.setItem("bs_code", input.value);
+      analyze();
+    }
+    function saveSnippet() {
+      const name = prompt("Name this snippet:", "My DSA Snippet");
+      if (!name) return;
+      const saved = JSON.parse(localStorage.getItem("bs_saved_snippets") || "{}");
+      saved[name] = input.value;
+      localStorage.setItem("bs_saved_snippets", JSON.stringify(saved));
+      alert("Saved '" + name + "' to browser storage!");
+    }
+    function shareCodeLink() {
+      try {
+        const encoded = btoa(unescape(encodeURIComponent(input.value)));
+        const url = location.href.split("#")[0] + "#code=" + encoded;
+        navigator.clipboard.writeText(url);
+        alert("Shareable link copied to clipboard!");
+      } catch (e) { alert("Could not encode link."); }
+    }
+    function downloadCode() {
+      const lang = detectLanguage(input.value).lang;
+      const extMap = { "C": "c", "C++": "cpp", "Java": "java", "Python": "py", "JavaScript": "js", "SQL": "sql", "Bash": "sh", "Kali Terminal": "sh", "CMD / PowerShell": "ps1" };
+      const blob = new Blob([input.value], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "blackstroke_code." + (extMap[lang] || "txt");
+      a.click();
+    }
+
+    // Keyboard shortcuts: Tab indent, Ctrl+Enter run, Auto-pair brackets/quotes
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const s = input.selectionStart, end = input.selectionEnd;
+        input.value = input.value.substring(0, s) + "  " + input.value.substring(end);
+        input.selectionStart = input.selectionEnd = s + 2;
+        analyze();
+      } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        analyze();
+      } else {
+        const pairs = { "(": ")", "{": "}", "[": "]", '"': '"', "'": "'" };
+        if (pairs[e.key] && input.selectionStart === input.selectionEnd) {
+          e.preventDefault();
+          const s = input.selectionStart;
+          input.value = input.value.substring(0, s) + e.key + pairs[e.key] + input.value.substring(s);
+          input.selectionStart = input.selectionEnd = s + 1;
+        }
+      }
+    });
+
+    // Load shared code from URL hash on page open
+    if (location.hash.startsWith("#code=")) {
+      try {
+        input.value = decodeURIComponent(escape(atob(location.hash.slice(6))));
+      } catch (e) {}
+    }
+
+    function clearCode() { input.value = ""; localStorage.removeItem("bs_code"); analyze(); }
+
+    const dsaSnippets = {
+      stack: {
+        "C++": `#include <iostream>\n#include <stack>\nusing namespace std;\nint main() {\n  stack<int> st;\n  st.push(10);\n  st.push(20);\n  st.push(30);\n  cout << "Top: " << st.top() << endl;\n  st.pop();\n  cout << "After pop, Top: " << st.top() << endl;\n  cout << "Size: " << st.size() << endl;\n  return 0;\n}`,
+        "Java": `import java.util.Stack;\npublic class Main {\n  public static void main(String[] args) {\n    Stack<Integer> st = new Stack<>();\n    st.push(10);\n    st.push(20);\n    st.push(30);\n    System.out.println("Top: " + st.peek());\n    st.pop();\n    System.out.println("After pop, Top: " + st.peek());\n    System.out.println("Size: " + st.size());\n  }\n}`,
+        "Python": `st = []\nst.append(10)\nst.append(20)\nst.append(30)\nprint("Stack:", st)\nprint("Popped:", st.pop())\nprint("After pop:", st)`,
+        "JavaScript": `const st = [];\nst.push(10);\nst.push(20);\nst.push(30);\nconsole.log("Top:", st[st.length - 1]);\nconsole.log("Popped:", st.pop());\nconsole.log("Remaining:", st);`
+      },
+      queue: {
+        "C++": `#include <iostream>\n#include <queue>\nusing namespace std;\nint main() {\n  queue<int> q;\n  q.push(10);\n  q.push(20);\n  q.push(30);\n  cout << "Front: " << q.front() << endl;\n  q.pop();\n  cout << "After pop, Front: " << q.front() << endl;\n  cout << "Size: " << q.size() << endl;\n  return 0;\n}`,
+        "Java": `import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Queue<Integer> q = new LinkedList<>();\n    q.add(10);\n    q.add(20);\n    q.add(30);\n    System.out.println("Front: " + q.peek());\n    q.poll();\n    System.out.println("After poll, Front: " + q.peek());\n    System.out.println("Size: " + q.size());\n  }\n}`,
+        "Python": `q = []\nq.append(10)\nq.append(20)\nq.append(30)\nprint("Queue:", q)\nprint("Dequeued:", q.pop(0))\nprint("After dequeue:", q)`,
+        "JavaScript": `const q = [];\nq.push(10);\nq.push(20);\nq.push(30);\nconsole.log("Front:", q[0]);\nconsole.log("Dequeued:", q.shift());\nconsole.log("Remaining:", q);`
+      },
+      linkedlist: {
+        "C++": `#include <iostream>\nusing namespace std;\nstruct Node {\n  int data;\n  Node* next;\n  Node(int v) { data = v; next = NULL; }\n};\nint main() {\n  Node* head = new Node(10);\n  head->next = new Node(20);\n  head->next->next = new Node(30);\n  Node* cur = head;\n  while (cur != NULL) {\n    cout << cur->data << " -> ";\n    cur = cur->next;\n  }\n  cout << "NULL" << endl;\n  return 0;\n}`,
+        "Java": `public class Main {\n  public static void main(String[] args) {\n    LinkedList<Integer> list = new LinkedList<>();\n    list.add(10);\n    list.add(20);\n    list.add(30);\n    System.out.println("Head: " + list.peek());\n    System.out.println("Size: " + list.size());\n  }\n}`,
+        "Python": `class Node:\n  def __init__(self, data):\n    self.data = data\n    self.next = None\n\n# List preview\nnodes = [10, 20, 30]\nprint(" -> ".join(str(x) for x in nodes) + " -> NULL")`,
+        "JavaScript": `class Node { constructor(v) { this.data = v; this.next = null; } }\nconst head = new Node(10);\nhead.next = new Node(20);\nhead.next.next = new Node(30);\nlet cur = head, out = [];\nwhile (cur) { out.push(cur.data); cur = cur.next; }\nconsole.log(out.join(" -> ") + " -> NULL");`
+      },
+      tree: {
+        "C++": `#include <iostream>\nusing namespace std;\nstruct Node {\n  int data;\n  Node* left;\n  Node* right;\n  Node(int val) { data = val; left = NULL; right = NULL; }\n};\nvoid inorder(Node* root) {\n  if (root == NULL) { return; }\n  inorder(root->left);\n  cout << root->data << " ";\n  inorder(root->right);\n}\nint main() {\n  Node* root = new Node(1);\n  root->left = new Node(2);\n  root->right = new Node(3);\n  root->left->left = new Node(4);\n  root->left->right = new Node(5);\n  cout << "Inorder: ";\n  inorder(root);\n  cout << endl;\n  return 0;\n}`,
+        "JavaScript": `class Node { constructor(v) { this.data = v; this.left = null; this.right = null; } }\nconst root = new Node(1);\nroot.left = new Node(2); root.right = new Node(3);\nroot.left.left = new Node(4); root.left.right = new Node(5);\nconst res = [];\nfunction inorder(n) { if (!n) return; inorder(n.left); res.push(n.data); inorder(n.right); }\ninorder(root);\nconsole.log("Inorder:", res.join(" "));`
+      },
+      maxheap: {
+        "C++": `#include <iostream>\n#include <queue>\nusing namespace std;\nint main() {\n  priority_queue<int> pq;\n  pq.push(15);\n  pq.push(40);\n  pq.push(25);\n  cout << "Max-Heap Top: " << pq.top() << endl;\n  pq.pop();\n  cout << "After pop, Top: " << pq.top() << endl;\n  return 0;\n}`,
+        "Java": `import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    PriorityQueue<Integer> pq = new PriorityQueue<>(Collections.reverseOrder());\n    pq.add(15);\n    pq.add(40);\n    pq.add(25);\n    System.out.println("Max-Heap Top: " + pq.peek());\n    pq.poll();\n    System.out.println("After poll, Top: " + pq.peek());\n  }\n}`
+      },
+      btree: {
+        "C++": `#include <iostream>\nusing namespace std;\n// B-Tree property: order m, k children hold k-1 keys, all leaves same level\nint main() {\n  int order = 3;\n  int maxKeys = order - 1;\n  cout << "B-Tree Order: " << order << endl;\n  cout << "Max Keys per Node: " << maxKeys << endl;\n  cout << "All leaves stay on the same level." << endl;\n  return 0;\n}`,
+        "Java": `public class Main {\n  public static void main(String[] args) {\n    int order = 3;\n    int maxKeys = order - 1;\n    System.out.println("B-Tree Order: " + order);\n    System.out.println("Max Keys per Node: " + maxKeys);\n    System.out.println("All leaves stay on the same level.");\n  }\n}`
+      },
+      trie: {
+        "C++": `#include <iostream>\nusing namespace std;\n// Trie: each edge represents a single character\nint main() {\n  string word = "ctf";\n  cout << "Insert word: " << word << endl;\n  cout << "Path: root -> c -> t -> f (end)" << endl;\n  cout << "Lookup time: O(length)" << endl;\n  return 0;\n}`,
+        "Java": `public class Main {\n  public static void main(String[] args) {\n    String word = "ctf";\n    System.out.println("Insert word: " + word);\n    System.out.println("Path: root -> c -> t -> f (end)");\n    System.out.println("Lookup time: O(length)");\n  }\n}`
+      },
+      graph: {
+        "C++": `#include <iostream>\n#include <queue>\nusing namespace std;\n// Graph BFS uses a Queue to explore level by level\nint main() {\n  queue<int> q;\n  q.push(1);\n  q.push(2);\n  q.push(3);\n  cout << "BFS Visit: " << q.front() << endl;\n  q.pop();\n  cout << "Next: " << q.front() << endl;\n  return 0;\n}`,
+        "Java": `import java.util.*;\npublic class Main {\n  public static void main(String[] args) {\n    Queue<Integer> q = new LinkedList<>();\n    q.add(1);\n    q.add(2);\n    q.add(3);\n    System.out.println("BFS Visit: " + q.peek());\n    q.poll();\n    System.out.println("Next: " + q.peek());\n  }\n}`
+      },
+      hashmap: {
+        "C++": `#include <iostream>\nusing namespace std;\n// Hash Map: key -> value lookup in average O(1)\nint main() {\n  int score = 95;\n  cout << "Key: AMRajput -> Value: " << score << endl;\n  cout << "Average Lookup: O(1)" << endl;\n  return 0;\n}`,
+        "Java": `public class Main {\n  public static void main(String[] args) {\n    int score = 95;\n    System.out.println("Key: AMRajput -> Value: " + score);\n    System.out.println("Average Lookup: O(1)");\n  }\n}`
+      },
+      array: {
+        "C++": `#include <iostream>\nusing namespace std;\nint main() {\n  int a = 10, b = 20, c = 30;\n  cout << "Array: [" << a << ", " << b << ", " << c << "]" << endl;\n  cout << "Index access O(1), Search O(n)" << endl;\n  return 0;\n}`,
+        "Java": `public class Main {\n  public static void main(String[] args) {\n    int a = 10, b = 20, c = 30;\n    System.out.println("Array: [" + a + ", " + b + ", " + c + "]");\n    System.out.println("Index access O(1), Search O(n)");\n  }\n}`
+      },
+      doublyll: {
+        "C++": `#include <iostream>\nusing namespace std;\nstruct Node {\n  int data;\n  Node* prev;\n  Node* next;\n  Node(int v) { data = v; prev = NULL; next = NULL; }\n};\nint main() {\n  Node* a = new Node(10);\n  Node* b = new Node(20);\n  a->next = b;\n  b->prev = a;\n  cout << "Forward: " << a->data << " <-> " << a->next->data << endl;\n  cout << "Backward: " << b->data << " <-> " << b->prev->data << endl;\n  return 0;\n}`
+      },
+      deque: {
+        "C++": `#include <iostream>\n#include <queue>\nusing namespace std;\nint main() {\n  queue<int> dq;\n  dq.push(10);\n  dq.push(20);\n  dq.push(30);\n  cout << "Front: " << dq.front() << " | Back: " << dq.back() << endl;\n  dq.pop();\n  cout << "After pop_front, Front: " << dq.front() << endl;\n  return 0;\n}`
+      },
+      bst: {
+        "C++": `#include <iostream>\nusing namespace std;\nstruct Node {\n  int data;\n  Node* left;\n  Node* right;\n  Node(int v) { data = v; left = NULL; right = NULL; }\n};\nvoid inorder(Node* r) {\n  if (r == NULL) { return; }\n  inorder(r->left);\n  cout << r->data << " ";\n  inorder(r->right);\n}\nint main() {\n  Node* root = new Node(20);\n  root->left = new Node(10);\n  root->right = new Node(30);\n  cout << "BST Sorted (Inorder): ";\n  inorder(root);\n  cout << endl;\n  return 0;\n}`
+      },
+      exprtree: {
+        "C++": `#include <iostream>\nusing namespace std;\n// Expression Tree: operands at leaves, operators at internal nodes\nint main() {\n  int left = 3, right = 5;\n  int res = left + right;\n  cout << "Tree: (3 + 5) -> " << res << endl;\n  cout << "Leaves: 3, 5 | Internal: +" << endl;\n  return 0;\n}`
+      },
+      avl: {
+        "C++": `#include <iostream>\nusing namespace std;\n// AVL Tree: height-balanced BST (|leftH - rightH| <= 1)\nint main() {\n  int leftH = 2, rightH = 1;\n  int bf = leftH - rightH;\n  cout << "Balance Factor: " << bf << " (Balanced!)" << endl;\n  return 0;\n}`
+      },
+      dfs: {
+        "C++": `#include <iostream>\n#include <stack>\nusing namespace std;\n// Graph DFS uses a Stack (LIFO) or recursion\nint main() {\n  stack<int> st;\n  st.push(1);\n  st.push(2);\n  st.push(3);\n  cout << "DFS Visit: " << st.top() << endl;\n  st.pop();\n  cout << "Backtrack to: " << st.top() << endl;\n  return 0;\n}`
+      },
+      dsu: {
+        "C++": `#include <iostream>\nusing namespace std;\n// Union-Find (Disjoint Set Union) tracks connected components\nint main() {\n  cout << "Union(1, 2) -> Same component" << endl;\n  cout << "Find(1) == Find(2) -> true" << endl;\n  cout << "Time: ~O(alpha(n)) amortized" << endl;\n  return 0;\n}`
+      },
+      binsearch: {
+        "C++": `#include <iostream>\nusing namespace std;\nint main() {\n  int low = 0, high = 10, target = 7;\n  while (low <= high) {\n    int mid = (low + high) / 2;\n    if (mid == target) {\n      cout << "Found target " << target << " at index " << mid << endl;\n      break;\n    }\n    if (mid < target) {\n      low = mid + 1;\n    } else {\n      high = mid - 1;\n    }\n  }\n  return 0;\n}`
+      },
+      bubblesort: {
+        "C++": `#include <iostream>\nusing namespace std;\nint main() {\n  int a = 5, b = 2;\n  cout << "Before: " << a << ", " << b << endl;\n  if (a > b) {\n    int t = a;\n    a = b;\n    b = t;\n  }\n  cout << "After swap: " << a << ", " << b << endl;\n  return 0;\n}`
+      },
+      linsearch: {
+        "C++": `#include <iostream>\nusing namespace std;\nint main() {\n  int target = 30;\n  cout << "Checking index 0: 10" << endl;\n  cout << "Checking index 1: 20" << endl;\n  cout << "Found " << target << " at index 2!" << endl;\n  return 0;\n}`
+      },
+      mergesort: {
+        "C++": `#include <iostream>\nusing namespace std;\n// Merge Sort: Divide array in half, sort each half, merge back in O(n log n)\nint main() {\n  cout << "Split: [38, 27] | [43, 3]" << endl;\n  cout << "Sort:  [27, 38] | [3, 43]" << endl;\n  cout << "Merge: [3, 27, 38, 43]" << endl;\n  return 0;\n}`
+      },
+      quicksort: {
+        "C++": `#include <iostream>\nusing namespace std;\n// Quick Sort: Pick a pivot, partition smaller left / larger right\nint main() {\n  cout << "Pivot: 10" << endl;\n  cout << "Left (<10): [3, 7] | Right (>10): [24, 19]" << endl;\n  cout << "Sorted: [3, 7, 10, 19, 24]" << endl;\n  return 0;\n}`
+      },
+      dijkstra: {
+        "C++": `#include <iostream>\n#include <queue>\nusing namespace std;\n// Dijkstra uses a Min-Heap to find shortest paths from source\nint main() {\n  priority_queue<int, vector<int>, greater<int>> pq;\n  pq.push(0);\n  pq.push(4);\n  pq.push(2);\n  cout << "Closest distance popped: " << pq.top() << endl;\n  pq.pop();\n  cout << "Next closest: " << pq.top() << endl;\n  return 0;\n}`
+      },
+      fib: {
+        "C++": `#include <iostream>\nusing namespace std;\nint main() {\n  int a = 0, b = 1;\n  for (int i = 0; i < 7; i++) {\n    cout << a << " ";\n    int next = a + b;\n    a = b;\n    b = next;\n  }\n  cout << endl;\n  return 0;\n}`
+      },
+      heap: {
+        "C++": `#include <iostream>\n#include <queue>\nusing namespace std;\nint main() {\n  priority_queue<int, vector<int>, greater<int>> pq;\n  pq.push(30);\n  pq.push(10);\n  pq.push(20);\n  cout << "Min-Heap Top: " << pq.top() << endl;\n  pq.pop();\n  cout << "After pop, Top: " << pq.top() << endl;\n  return 0;\n}`,
+        "Java": `import java.util.PriorityQueue;\npublic class Main {\n  public static void main(String[] args) {\n    PriorityQueue<Integer> pq = new PriorityQueue<>();\n    pq.add(30);\n    pq.add(10);\n    pq.add(20);\n    System.out.println("Min-Heap Top: " + pq.peek());\n    pq.poll();\n    System.out.println("After poll, Top: " + pq.peek());\n  }\n}`
+      }
+    };
+
+    const dsaModeBox = document.getElementById("dsaModeBox");
+    const dsaToggleWrap = document.getElementById("dsaToggleWrap");
+    const dsaInfoBtn = document.getElementById("dsaInfoBtn");
+    const dsaDrawer = document.getElementById("dsaDrawer");
+    const dsaExplainEl = document.getElementById("dsaExplain");
+    const dsaStepsEl = document.getElementById("dsaSteps");
+
+    const dsaMenuBtn = document.getElementById("dsaMenuBtn");
+    const dsaMenuPanel = document.getElementById("dsaMenuPanel");
+    function closeDsaMenu() { dsaMenuPanel.classList.remove("open"); dsaMenuBtn.classList.remove("open"); }
+    dsaMenuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = dsaMenuPanel.classList.toggle("open");
+      dsaMenuBtn.classList.toggle("open", open);
+    });
+    document.addEventListener("click", (e) => {
+      if (!dsaMenuPanel.contains(e.target) && e.target !== dsaMenuBtn) closeDsaMenu();
+    });
+
+    dsaModeBox.addEventListener("change", () => {
+      const on = dsaModeBox.checked;
+      dsaToggleWrap.classList.toggle("active", on);
+      dsaInfoBtn.classList.toggle("visible", on);
+      if (!on) dsaDrawer.classList.remove("open");
+      analyze();
+    });
+
+    dsaInfoBtn.addEventListener("click", () => {
+      const isOpen = dsaDrawer.classList.toggle("open");
+      dsaInfoBtn.classList.toggle("genie-active", isOpen);
+    });
+
+    function getDsaExplanation(code) {
+      const lang = code.trim() ? detectLanguage(code).lang : "C++";
+      const isJava = lang === "Java";
+      const isPy = lang === "Python";
+
+      if (/\b(stack|Stack)\b/.test(code)) {
+        return isJava
+          ? "<b>Stack in Java (LIFO):</b> Uses <code>Stack&lt;T&gt;</code> with <code>push()</code>, <code>pop()</code>, and <code>peek()</code>. All top operations run in <b>O(1)</b> time."
+          : isPy
+          ? "<b>Stack in Python (LIFO):</b> Uses a list with <code>append()</code> and <code>pop()</code> from the end. Both run in <b>O(1)</b> amortized time."
+          : "<b>Stack in C++ (LIFO):</b> Uses <code>stack&lt;T&gt;</code> with <code>push()</code>, <code>pop()</code>, and <code>top()</code>. All top operations run in <b>O(1)</b> time.";
+      }
+      if (/\b(priority_queue|PriorityQueue|heapq)\b/.test(code)) {
+        const isMin = /greater|PriorityQueue|heapq/.test(code) && !/reverseOrder/.test(code);
+        return isJava
+          ? `<b>${isMin ? "Min-Heap" : "Max-Heap"} in Java:</b> Uses <code>PriorityQueue&lt;T&gt;</code>${isMin ? "" : " with <code>Collections.reverseOrder()</code>"} — <code>add()</code>/<code>poll()</code> in <b>O(log n)</b>, <code>peek()</code> in <b>O(1)</b>.`
+          : `<b>${isMin ? "Min-Heap" : "Max-Heap"} in C++:</b> Uses <code>priority_queue&lt;int${isMin ? ", vector&lt;int&gt;, greater&lt;int&gt;" : ""}&gt;</code> — <code>push()</code>/<code>pop()</code> in <b>O(log n)</b>, <code>top()</code> in <b>O(1)</b>.`;
+      }
+      if (/\b(queue|Queue|shift|pop\(0\))\b/.test(code) && !/BFS/i.test(code)) {
+        return isJava
+          ? "<b>Queue in Java (FIFO):</b> Uses <code>Queue&lt;T&gt; q = new LinkedList&lt;&gt;()</code> with <code>add()</code>, <code>poll()</code>, and <code>peek()</code> in <b>O(1)</b> time."
+          : "<b>Queue in C++ (FIFO):</b> Uses <code>queue&lt;T&gt;</code> with <code>push()</code>, <code>pop()</code>, and <code>front()</code> in <b>O(1)</b> time.";
+      }
+      if (/BFS/i.test(code)) {
+        return `<b>Graph BFS (${lang}):</b> Uses a ${isJava ? "<code>Queue</code> with <code>poll()</code>" : "<code>queue</code> with <code>front()</code>/<code>pop()</code>"} to visit vertices level-by-level in <b>O(V + E)</b> time.`;
+      }
+      if (/B-Tree|maxKeys/i.test(code)) {
+        return `<b>B-Tree (${lang}):</b> Self-balancing multi-way search tree of order <i>m</i>. Every node with <i>k</i> children holds <i>k − 1</i> keys, and all leaves sit on the same level. Search/Insert/Delete: <b>O(log n)</b>.`;
+      }
+      if (/Trie/i.test(code)) {
+        return `<b>Trie / Prefix Tree (${lang}):</b> Each edge represents a character along a word path. Insert and lookup run in <b>O(L)</b> time where <i>L</i> is the word length.`;
+      }
+      if (/Hash Map|HashMap/i.test(code)) {
+        return `<b>Hash Map (${lang}):</b> Maps keys to values using a hash function for average <b>O(1)</b> insert and lookup${isJava ? " (<code>HashMap&lt;K,V&gt;</code>)" : " (<code>unordered_map&lt;K,V&gt;</code>)"}.`;
+      }
+      if (/\b(left|right|inorder|preorder|postorder)\b/.test(code)) {
+        return `<b>Binary Tree Traversal (${lang}):</b> Uses recursion to visit left/right subtrees. Every node is visited once — <b>O(n)</b> time, <b>O(h)</b> call-stack space.`;
+      }
+      if (/\b(next|LinkedList|head)\b/.test(code)) {
+        return isJava
+          ? "<b>Linked List in Java:</b> Uses <code>LinkedList&lt;T&gt;</code> (or custom <code>Node</code> references). Traversal walks from head to end in <b>O(n)</b> time."
+          : "<b>Linked List in C++:</b> Nodes store <code>data</code> and a <code>Node* next</code> pointer. Traversal walks from <code>head</code> until <code>NULL</code> in <b>O(n)</b> time.";
+      }
+      return `<b>DSA Mode (${lang}):</b> Tracing allocations, container ops, and control-flow steps live.`;
+    }
+
+    function loadDSA(topic) {
+      if (!dsaModeBox.checked) {
+        dsaModeBox.checked = true;
+        dsaToggleWrap.classList.add("active");
+        dsaInfoBtn.classList.add("visible");
+      }
+      const curLang = input.value.trim() ? detectLanguage(input.value).lang : "C++";
+      const pack = dsaSnippets[topic];
+      input.value = pack[curLang] || pack["C++"] || pack["JavaScript"];
+      localStorage.setItem("bs_code", input.value);
+      analyze();
+    }
+
+    function detectLanguage(code) {
+      const scores = { "C":0,"C++":0,"Python":0,"Java":0,"JavaScript":0,"SQL":0,"Bash":0,"Kali Terminal":0,"CMD / PowerShell":0 };
+      const rules = {
+        "C": [[/#include\s*<(stdio|stdlib|string)\.h>/g,8],[/\b(printf|scanf|malloc|gets)\s*\(/g,6],[/\bint\s+main\s*\(/g,4]],
+        "C++": [[/#include\s*<(iostream|vector)>/g,8],[/\b(std::|cout|cin|endl|using\s+namespace\s+std)\b/g,6],[/\bint\s+main\s*\(/g,4],[/<<|>>/g,2]],
+        "Python": [[/\bdef\s+\w+\s*\(/g,6],[/\b(elif|except|None|True|False|import\s+\w+)\b/g,5],[/\bprint\s*\(/g,5],[/:\s*$/gm,2]],
+        "Java": [[/\bpublic\s+class\s+\w+/g,8],[/\bSystem\.out\.println\s*\(/g,8],[/\bpublic\s+static\s+void\s+main\b/g,9]],
+        "JavaScript": [[/\b(const|let|var)\s+\w+\s*=/g,5],[/\bconsole\.log\s*\(/g,7],[/\bfunction\s+\w*\s*\(/g,5],[/=>/g,4]],
+        "SQL": [[/\b(SELECT|INSERT\s+INTO|UPDATE|DELETE\s+FROM|DROP\s+TABLE)\b/gi,7],[/\b(FROM|WHERE|JOIN)\b/gi,4]],
+        "Bash": [[/^#!.*(bash|sh)/m,9],[/\b(echo|grep|awk|sed|chmod|fi|then)\b/g,4],[/\$\{?\w+\}?/g,3]],
+        "Kali Terminal": [[/\b(nmap|gobuster|ffuf|sqlmap|hydra|nikto|msfconsole|linpeas|john|hashcat|nc|sudo|kali)\b/g,8],[/\/usr\/share\/wordlists/g,9],[/\b(cat\s+\.?\w+|ls\s+-l?a)\b/g,4]],
+        "CMD / PowerShell": [[/\b(Get-Content|Set-Content|Get-Process|Write-Host|Invoke-Expression|IEX|New-Item)\b/gi,10],[/\b(ipconfig|dir|cls|tasklist|netstat|whoami\s*\/priv)\b/gi,6],[/\$env:|\$[a-zA-Z_]\w*\s*=/gi,9],[/\[regex\]::|@'|'@/g,10]]
+      };
+      for (const [lang, patterns] of Object.entries(rules)) {
+        for (const [regex, weight] of patterns) { const m = code.match(regex); if (m) scores[lang] += m.length * weight; }
+      }
+      const sorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+      const [topLang, topScore] = sorted[0];
+      const total = Object.values(scores).reduce((a,b)=>a+b,0);
+      if (topScore === 0) return { lang: "Unknown", confidence: 0 };
+      return { lang: topLang, confidence: Math.min(99, Math.max(45, Math.round((topScore/total)*100))) };
+    }
+
+    function runLiveOutput(lang, code) {
+      if (lang === "JavaScript") {
+        execMode.textContent = "LIVE JS ENGINE";
+        const logs = [];
+        try {
+          new Function("console", code)({
+            log: (...a) => logs.push(a.map(x => typeof x === "object" ? JSON.stringify(x) : String(x)).join(" "))
+          });
+          consoleOut.innerHTML = logs.length ? escapeHtml(logs.join("\n")) : `<span class="console-dim">(No console.log output)</span>`;
+        } catch (err) {
+          consoleOut.innerHTML = `<span class="console-err">Runtime Error: ${escapeHtml(err.message)}</span>`;
+        }
+        return;
+      }
+
+      execMode.textContent = `LIVE ${lang.toUpperCase()} ENGINE`;
+      window.__varVals = window.__varVals || {};
+
+      // Auto-detect all input variables (cin, scanf, input())
+      const neededVars = [];
+      code.split("\n").forEach(raw => {
+        const l = raw.trim();
+        const cmLine = l.match(/cin\s*((?:>>\s*\w+\s*)+)/);
+        if (cmLine) [...cmLine[1].matchAll(/>>\s*(\w+)/g)].forEach(m => { if (!neededVars.includes(m[1])) neededVars.push(m[1]); });
+        const sm = l.match(/scanf\s*\(\s*"[^"]*"\s*,\s*((?:&?\w+\s*,?\s*)+)\)/);
+        if (sm) [...sm[1].matchAll(/&?(\w+)/g)].forEach(m => { if (!neededVars.includes(m[1])) neededVars.push(m[1]); });
+        const pm = l.match(/^(\w+)\s*=\s*(?:int|float)?\(?\s*input\s*\(.*\)\s*\)?$/);
+        if (pm && !neededVars.includes(pm[1])) neededVars.push(pm[1]);
+      });
+
+      const varBox = document.getElementById("varInputs");
+      if (varBox) {
+        const sig = neededVars.join(",");
+        if (varBox.dataset.sig !== sig) {
+          varBox.dataset.sig = sig;
+          varBox.innerHTML = neededVars.map(v => `
+            <label style="display:inline-flex;align-items:center;gap:6px;background:#120a0d;border:1px solid var(--border-hot);padding:4px 8px;border-radius:7px;font-family:monospace;font-size:0.8rem;">
+              <span style="color:var(--accent-bright);font-weight:700;">${v}</span>=
+              <input data-var="${v}" value="${(window.__varVals[v]||"").replace(/"/g,'&quot;')}" placeholder="value"
+                style="width:86px;background:#060304;border:1px solid var(--border);border-radius:5px;padding:3px 6px;color:var(--text);font-family:monospace;font-size:0.8rem;outline:none;" />
+            </label>`).join("");
+          varBox.querySelectorAll("input[data-var]").forEach(el => {
+            el.addEventListener("input", () => { window.__varVals[el.dataset.var] = el.value; analyze(); });
+          });
+        }
+      }
+      const nextInput = (name) => window.__varVals[name] ?? "";
+      const out = []; const dsaTrace = [];
+      const MAX_STEPS = 500;
+      let steps = 0;
+
+      // Safe expression evaluator using current variable scope
+      function evalExpr(expr, vars) {
+        if (expr === undefined) return "";
+        const s = String(expr).trim();
+        if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) return s.slice(1, -1);
+        if (vars[s] !== undefined && s !== "") return vars[s];
+        try {
+          const jsExpr = s
+            .replace(/\bTrue\b/g, "true").replace(/\bFalse\b/g, "false")
+            .replace(/\band\b/g, "&&").replace(/\bor\b/g, "||").replace(/\bnot\s+/g, "!")
+            .replace(/\b([a-zA-Z_]\w*)\b/g, (m) => {
+              if (["true","false","Math","Number","String"].includes(m)) return m;
+              if (vars[m] === undefined) return m;
+              const v = vars[m];
+              return (v !== "" && !isNaN(v)) ? Number(v) : JSON.stringify(String(v));
+            });
+          const res = Function(`"use strict"; return (${jsExpr});`)();
+          return res === undefined ? s : res;
+        } catch { return s; }
+      }
+
+      // Helper: find matching closing brace line index
+      function findClosingBrace(lines, startIdx) {
+        let depth = 0, started = false;
+        for (let i = startIdx; i < lines.length; i++) {
+          const line = lines[i];
+          const from = (i === startIdx && line.includes("{")) ? line.indexOf("{") : 0;
+          for (let j = from; j < line.length; j++) {
+            const ch = line[j];
+            if (ch === "{") { depth++; started = true; }
+            else if (ch === "}" && started) { depth--; if (depth === 0) return i; }
+          }
+        }
+        return lines.length - 1;
+      }
+
+      const structs = {};
+      const funcs = {};
+      let lineBuf = "";
+      function flushOut() { if (lineBuf !== "") { out.push(lineBuf); lineBuf = ""; } }
+
+      let stepLimitHit = false;
+      function evalCond(condStr, vars) {
+        const s = String(condStr).trim();
+        const nullEq = s.match(/^([a-zA-Z_]\w*(?:->[a-zA-Z_]\w*)*)\s*(==|!=)\s*(?:NULL|nullptr)$/);
+        if (nullEq) {
+          const val = resolveVal(nullEq[1], vars);
+          return nullEq[2] === "==" ? (val == null || val === "") : (val != null && val !== "");
+        }
+        return Boolean(evalExpr(s, vars));
+      }
+
+      function resolveVal(expr, vars) {
+        const s = String(expr).trim();
+        if (s === "NULL" || s === "nullptr") return null;
+        const dsaRead = s.match(/^(\w+)\.(top|peek|front|back|size|empty|isEmpty)\s*\(\s*\)$/);
+        if (dsaRead && vars[dsaRead[1]] && vars[dsaRead[1]].__dsa) {
+          const ds = vars[dsaRead[1]], m = dsaRead[2];
+          if (m === "size") return ds.items.length;
+          if (m === "empty" || m === "isEmpty") return ds.items.length === 0;
+          if (m === "top" || m === "peek") return ds.__dsa === "stack" ? ds.items[ds.items.length - 1] : ds.items[0];
+          if (m === "front") return ds.items[0];
+          if (m === "back") return ds.items[ds.items.length - 1];
+        }
+        const newM = s.match(/^new\s+(\w+)\s*\(([^)]*)\)$/);
+        if (newM && structs[newM[1]]) {
+          const obj = {};
+          const st = structs[newM[1]];
+          const args = newM[2].trim() ? newM[2].split(",").map(a => resolveVal(a, vars)) : [];
+          if (st.ctor) {
+            const local = Object.assign({}, obj);
+            st.ctor.params.forEach((p, idx) => { local[p] = args[idx]; });
+            if (st.ctor.inlineStmts) execBraceBlock(st.ctor.inlineStmts, 0, st.ctor.inlineStmts.length - 1, local);
+            else execBraceBlock(lines, st.ctor.start, st.ctor.end, local);
+            Object.keys(local).forEach(k => { if (!st.ctor.params.includes(k)) obj[k] = local[k]; });
+          }
+          if (dsaModeBox && dsaModeBox.checked && dsaTrace.length < 30) dsaTrace.push(`new ${newM[1]}(${args.join(", ")}) allocated`); return obj;
+        }
+        // Pointer chain resolution: e.g. root->left->data
+        if (/^[a-zA-Z_]\w*(?:->[a-zA-Z_]\w*)+$/.test(s)) {
+          const parts = s.split("->");
+          let cur = vars[parts[0]];
+          for (let k = 1; k < parts.length; k++) {
+            if (cur == null) return null;
+            cur = cur[parts[k]];
+          }
+          return cur;
+        }
+        return evalExpr(s, vars);
+      }
+
+      function assignTarget(lhs, val, vars) {
+        const t = lhs.trim();
+        if (t.includes("->")) {
+          const parts = t.split("->");
+          let cur = vars[parts[0]];
+          for (let k = 1; k < parts.length - 1; k++) {
+            if (cur == null) return;
+            cur = cur[parts[k]];
+          }
+          if (cur != null) cur[parts[parts.length - 1]] = val;
+        } else {
+          vars[t] = val;
+        }
+      }
+
+      // Execute C / C++ / Java block recursively (supports structs, pointers, recursion, nested if/else/switch/for/while)
+      function execBraceBlock(lines, start, end, vars) {
+        let i = start;
+        let inBlockCmt = false;
+        while (i <= end) {
+          if (stepLimitHit) return "return"; if (++steps > MAX_STEPS) { stepLimitHit = true; flushOut(); out.push("[Step limit reached — stopped safely]"); return "return"; }
+          const raw = lines[i], line = raw.trim();
+          if (inBlockCmt) { if (line.includes("*/")) inBlockCmt = false; i++; continue; }
+          if (line.startsWith("/*")) { if (!line.includes("*/")) inBlockCmt = true; i++; continue; }
+          if (!line || line.startsWith("//") || line.startsWith("#") || line === "{" || line === "}" || line === "};" || line.startsWith("using ")) { i++; continue; }
+
+          // struct definition
+          const stM = line.match(/^struct\s+(\w+)\s*\{?/);
+          if (stM && start === 0) {
+            const closeIdx = findClosingBrace(lines, i);
+            let ctor = null;
+            for (let k = i + 1; k < closeIdx; k++) {
+              const cm = lines[k].trim().match(new RegExp(`^${stM[1]}\\s*\\(([^)]*)\\)\\s*\\{?`));
+              if (cm) {
+                const cEnd = findClosingBrace(lines, k);
+                const params = cm[1].trim() ? cm[1].split(",").map(p => p.trim().split(/\s+/).pop().replace(/[*&]/g,"")) : [];
+                if (cEnd === k) {
+                  const inlineM = lines[k].match(/\{([^}]*)\}/);
+                  const inlineStmts = inlineM ? inlineM[1].split(";").map(s => s.trim()).filter(Boolean).map(s => s + ";") : [];
+                  ctor = { params, inlineStmts };
+                } else {
+                  ctor = { params, start: k + 1, end: cEnd - 1 };
+                }
+                break;
+              }
+            }
+            structs[stM[1]] = { ctor };
+            i = closeIdx + 1; continue;
+          }
+
+          // Function definition (void/int/etc. excluding main)
+          const fnM = line.match(/^(?:void|int|double|float|char|bool|string|Node\*)\s+(\w+)\s*\(([^)]*)\)\s*\{?/);
+          if (fnM && fnM[1] !== "main" && start === 0) {
+            const closeIdx = findClosingBrace(lines, i);
+            const params = fnM[2].trim() ? fnM[2].split(",").map(p => p.trim().split(/\s+/).pop().replace(/[*&]/g,"")) : [];
+            funcs[fnM[1]] = { params, start: i + 1, end: closeIdx - 1 };
+            i = closeIdx + 1; continue;
+          }
+
+          // Skip main() / class wrapper header and enter its body
+          if (/^(?:public\s+)?class\s+\w+|^(?:public\s+static\s+void|int)\s+main\s*\(/.test(line)) {
+            if (line.includes("{")) {
+              const closeIdx = findClosingBrace(lines, i);
+              execBraceBlock(lines, i + 1, closeIdx - 1, vars);
+              flushOut();
+              i = closeIdx + 1; continue;
+            }
+            i++; continue;
+          }
+
+          // Function call: inorder(root);
+          const callM = line.match(/^(\w+)\s*\(([^)]*)\)\s*;$/);
+          if (callM && funcs[callM[1]]) {
+            const fn = funcs[callM[1]];
+            const args = callM[2].trim() ? callM[2].split(",").map(a => resolveVal(a, vars)) : [];
+            const local = {};
+            fn.params.forEach((p, idx) => { local[p] = args[idx]; });
+            if (dsaModeBox && dsaModeBox.checked && dsaTrace.length < 30) dsaTrace.push(`call ${callM[1]}(${args.map(a => a == null ? "NULL" : (a.data !== undefined ? "Node(" + a.data + ")" : a)).join(", ")})`); execBraceBlock(lines, fn.start, fn.end, local);
+            i++; continue;
+          }
+
+          // Input: cin >> a >> b;
+          const ci = line.match(/cin\s*((?:>>\s*\w+\s*)+)/);
+          if (ci) { [...ci[1].matchAll(/>>\s*(\w+)/g)].forEach(m => { vars[m[1]] = nextInput(m[1]); }); i++; continue; }
+          const sc = line.match(/scanf\s*\(\s*"[^"]*"\s*,\s*((?:&?\w+\s*,?\s*)+)\)/);
+          if (sc) { [...sc[1].matchAll(/&?(\w+)/g)].forEach(m => { vars[m[1]] = nextInput(m[1]); }); i++; continue; }
+
+          // DSA container declarations: stack<int> st; / queue<int> q; / priority_queue<...> pq; / Java Stack/Queue/PriorityQueue/LinkedList
+          const cppDsa = line.match(/^(stack|queue|priority_queue)\s*<(.+)>\s+(\w+)\s*;$/);
+          if (cppDsa) {
+            const [, kind, typeArgs, name] = cppDsa;
+            vars[name] = { __dsa: kind, min: /greater/i.test(typeArgs), items: [] };
+            i++; continue;
+          }
+          const javaDsa = line.match(/^(Stack|Queue|PriorityQueue|LinkedList)\s*<[^>]+>\s*(\w+)\s*=\s*new\s+\w+\s*<[^>]*>\s*\(\s*\)\s*;$/);
+          if (javaDsa) {
+            const [, kind, name] = javaDsa;
+            const k = kind === "Stack" ? "stack" : (kind === "PriorityQueue" ? "priority_queue" : "queue");
+            vars[name] = { __dsa: k, min: true, items: [] };
+            i++; continue;
+          }
+          // DSA mutating method calls: st.push(10); / q.pop(); / q.poll(); / list.add(5);
+          const dsaCall = line.match(/^(\w+)\.(push|add|offer|pop|poll)\s*\(([^)]*)\)\s*;$/);
+          if (dsaCall && vars[dsaCall[1]] && vars[dsaCall[1]].__dsa) {
+            const ds = vars[dsaCall[1]];
+            const m = dsaCall[2];
+            if (m === "push" || m === "add" || m === "offer") {
+              ds.items.push(resolveVal(dsaCall[3], vars));
+              if (ds.__dsa === "priority_queue") ds.items.sort((a,b) => ds.min ? Number(a)-Number(b) : Number(b)-Number(a)); dsaTrace.push(`${dsaCall[1]}.${m}() → [${ds.items.join(", ")}]`);
+            } else {
+              if (ds.__dsa === "stack") ds.items.pop();
+              else ds.items.shift(); dsaTrace.push(`${dsaCall[1]}.${m}() → [${ds.items.join(", ")}]`);
+            }
+            i++; continue;
+          }
+          // Pointer / new declaration: Node* root = new Node(1);
+          const ptrDecl = line.match(/^\w+\s*\*\s*(\w+)\s*=\s*(.+);$/);
+          if (ptrDecl) { vars[ptrDecl[1]] = resolveVal(ptrDecl[2], vars); i++; continue; }
+
+          // Variable declarations
+          const decl = line.match(/^(?:int|double|float|char|long|string|String|boolean|bool)\s+(.+);$/);
+          if (decl) {
+            decl[1].split(",").forEach(part => {
+              const eq = part.match(/(\w+)\s*=\s*(.+)/);
+              if (eq) vars[eq[1].trim()] = resolveVal(eq[2].trim(), vars);
+              else { const nm = part.trim().match(/^(\w+)$/); if (nm && vars[nm[1]] === undefined) vars[nm[1]] = ""; }
+            });
+            i++; continue;
+          }
+
+          // Pointer member or variable assignment
+          const assign = line.match(/^([a-zA-Z_]\w*(?:->[a-zA-Z_]\w*)*)\s*(\+\+|--|\+=|-=|\*=|\/=|=)\s*(.*);$/);
+          if (assign && !["return","break","continue"].includes(assign[1])) {
+            const [, k, op, rhs] = assign;
+            const cur = Number(resolveVal(k, vars) || 0);
+            if (op === "++") assignTarget(k, cur + 1, vars);
+            else if (op === "--") assignTarget(k, cur - 1, vars);
+            else if (op === "+=") assignTarget(k, cur + Number(resolveVal(rhs, vars)), vars);
+            else if (op === "-=") assignTarget(k, cur - Number(resolveVal(rhs, vars)), vars);
+            else if (op === "*=") assignTarget(k, cur * Number(resolveVal(rhs, vars)), vars);
+            else if (op === "/=") assignTarget(k, cur / Number(resolveVal(rhs, vars)), vars);
+            else assignTarget(k, resolveVal(rhs, vars), vars);
+            i++; continue;
+          }
+
+          if (/^break\s*;/.test(line)) return "break";
+          if (/^continue\s*;/.test(line)) return "continue";
+          if (/^return\b/.test(line)) return "return";
+
+          // Single-line if: e.g. if (root == NULL) { return; }
+          const oneLineIf = line.match(/^if\s*\((.+)\)\s*\{\s*(return|break|continue)\s*;\s*\}$/);
+          if (oneLineIf) {
+            if (evalCond(oneLineIf[1], vars)) return oneLineIf[2];
+            i++; continue;
+          }
+
+          // if / else if / else chain
+          const ifM = line.match(/^if\s*\((.+)\)\s*\{?/);
+          if (ifM) {
+            let branches = [], cur = i;
+            while (cur <= end) {
+              const cl = lines[cur].trim();
+              const hIf = cl.match(/^(?:\}\s*)?(?:else\s+)?if\s*\((.+)\)\s*\{?/);
+              const hEl = cl.match(/^(?:\}\s*)?else\s*\{?/);
+              if (hIf && (cur === i || cl.includes("else"))) {
+                const closeIdx = findClosingBrace(lines, cur);
+                branches.push({ cond: hIf[1], start: cur + 1, end: closeIdx - 1 });
+                cur = closeIdx;
+                if (cur <= end && (lines[cur].includes("else") || (cur + 1 <= end && lines[cur + 1].trim().startsWith("else")))) {
+                  if (!lines[cur].includes("else")) cur++;
+                  continue;
+                }
+                break;
+              } else if (hEl) {
+                const closeIdx = findClosingBrace(lines, cur);
+                branches.push({ cond: "true", start: cur + 1, end: closeIdx - 1 });
+                cur = closeIdx; break;
+              } else break;
+            }
+            for (const b of branches) {
+              const condStr = b.cond.trim();
+              let isTrue = false;
+              const nullEq = condStr.match(/^(\w+)\s*(==|!=)\s*(?:NULL|nullptr)$/);
+              if (nullEq) isTrue = nullEq[2] === "==" ? vars[nullEq[1]] == null : vars[nullEq[1]] != null;
+              else isTrue = evalCond(condStr, vars);
+              if (isTrue) {
+                const sig = execBraceBlock(lines, b.start, b.end, vars);
+                if (sig) return sig;
+                break;
+              }
+            }
+            i = cur + 1; continue;
+          }
+
+          // switch
+          const swM = line.match(/^switch\s*\((.+)\)\s*\{?/);
+          if (swM) {
+            const target = String(resolveVal(swM[1], vars)).trim();
+            const closeIdx = findClosingBrace(lines, i);
+            const cases = []; let defStart = -1;
+            for (let k = i + 1; k < closeIdx; k++) {
+              const kl = lines[k].trim();
+              const cm = kl.match(/^case\s+['"]?([^'":]+)['"]?\s*:/);
+              if (cm) cases.push({ val: cm[1].trim(), idx: k });
+              else if (/^default\s*:/.test(kl)) defStart = k;
+            }
+            let matched = cases.find(c => c.val === target);
+            let runFrom = matched ? matched.idx + 1 : (defStart !== -1 ? defStart + 1 : -1);
+            if (runFrom !== -1) {
+              const sig = execBraceBlock(lines, runFrom, closeIdx - 1, vars);
+              if (sig === "return") return "return";
+            }
+            i = closeIdx + 1; continue;
+          }
+
+          // for / while loops
+          const forM = line.match(/^for\s*\(([^;]*);([^;]*);([^)]*)\)\s*\{?/);
+          if (forM) {
+            const closeIdx = findClosingBrace(lines, i);
+            const init = forM[1].trim(), cond = forM[2].trim(), step = forM[3].trim();
+            if (init) execBraceBlock([init + ";"], 0, 0, vars);
+            while (!cond || Boolean(evalExpr(cond, vars))) {
+              if (++steps > MAX_STEPS) break;
+              const sig = execBraceBlock(lines, i + 1, closeIdx - 1, vars);
+              if (sig === "break" || sig === "return") break;
+              if (step) execBraceBlock([step + ";"], 0, 0, vars);
+            }
+            i = closeIdx + 1; continue;
+          }
+          const whM = line.match(/^while\s*\((.+)\)\s*\{?/);
+          if (whM) {
+            const closeIdx = findClosingBrace(lines, i);
+            while (evalCond(whM[1], vars)) {
+              if (++steps > MAX_STEPS) break;
+              const sig = execBraceBlock(lines, i + 1, closeIdx - 1, vars);
+              if (sig === "break" || sig === "return") break;
+            }
+            i = closeIdx + 1; continue;
+          }
+
+          // Outputs
+          if (lang === "C++") {
+            const co = line.match(/cout\s*<<\s*(.*?);/);
+            if (co) {
+              co[1].split("<<").forEach(p => {
+                const t = p.trim();
+                if (t === "endl" || t === "'\\n'" || t === '"\\n"') { flushOut(); return; }
+                const v = resolveVal(t, vars);
+                if (typeof v === "string" && v.includes("\\n")) {
+                  const parts = v.split("\\n");
+                  parts.forEach((pt, idx) => { lineBuf += pt; if (idx < parts.length - 1) flushOut(); });
+                } else {
+                  lineBuf += String(v ?? "");
+                }
+              });
+            }
+          } else if (lang === "C") {
+            const pr = line.match(/printf\s*\(\s*"([^"]*)"(?:\s*,\s*([^)]+))?\s*\)/);
+            if (pr) {
+              let fmt = pr[1].replace(/\\n/g, "");
+              if (pr[2]) {
+                const args = pr[2].split(",").map(a => resolveVal(a.trim(), vars));
+                let idx = 0; fmt = fmt.replace(/%[dfsc]/g, () => args[idx++] ?? "");
+              }
+              out.push(fmt);
+            }
+          } else if (lang === "Java") {
+            const pr = line.match(/System\.out\.println?\s*\((.*)\);?/);
+            if (pr) out.push(pr[1].split("+").map(p => resolveVal(p.trim(), vars)).join(""));
+          }
+          i++;
+        }
+        return null;
+      }
+      // Execute Python with indentation-based nested if/elif/else, for, while
+      function execPyBlock(lines, start, end, minIndent, vars) {
+        let i = start;
+        while (i <= end) {
+          if (++steps > MAX_STEPS) { out.push("[Loop limit reached — stopped safely]"); return "break"; }
+          const raw = lines[i], trimmed = raw.trim();
+          if (!trimmed || trimmed.startsWith("#")) { i++; continue; }
+          const indent = raw.search(/\S/);
+          if (indent < minIndent) return null;
+
+          const blockEnd = () => {
+            let j = i + 1;
+            while (j <= end) {
+              const t = lines[j].trim();
+              if (!t || t.startsWith("#")) { j++; continue; }
+              if (lines[j].search(/\S/) <= indent) break;
+              j++;
+            }
+            return j - 1;
+          };
+
+          const inp = trimmed.match(/^(\w+)\s*=\s*(?:int|float)?\(?\s*input\s*\(.*\)\s*\)?$/);
+          if (inp) { vars[inp[1]] = nextInput(inp[1]); i++; continue; }
+
+          const asgn = trimmed.match(/^(\w+)\s*(\+=|-=|=)\s*(.+)$/);
+          if (asgn && !trimmed.startsWith("if ") && !trimmed.startsWith("elif ") && !trimmed.startsWith("while ") && !trimmed.startsWith("for ")) {
+            const [, k, op, rhs] = asgn;
+            const cur = Number(vars[k] || 0);
+            if (op === "+=") vars[k] = cur + Number(evalExpr(rhs, vars));
+            else if (op === "-=") vars[k] = cur - Number(evalExpr(rhs, vars));
+            else vars[k] = evalExpr(rhs, vars);
+            i++; continue;
+          }
+
+          if (trimmed === "break") return "break";
+          if (trimmed === "continue") return "continue";
+
+          const ifM = trimmed.match(/^if\s+(.+):$/);
+          if (ifM) {
+            let matched = false, cur = i;
+            while (cur <= end) {
+              const cl = lines[cur].trim();
+              const ci = lines[cur].search(/\S/);
+              if (ci !== indent) break;
+              const hIf = cl.match(/^(?:if|elif)\s+(.+):$/);
+              const hEl = cl === "else:";
+              if (hIf && (cur === i || cl.startsWith("elif"))) {
+                i = cur; const bEnd = blockEnd();
+                if (!matched && Boolean(evalExpr(hIf[1], vars))) {
+                  matched = true;
+                  const sig = execPyBlock(lines, cur + 1, bEnd, indent + 1, vars);
+                  if (sig) return sig;
+                }
+                cur = bEnd + 1;
+              } else if (hEl) {
+                i = cur; const bEnd = blockEnd();
+                if (!matched) {
+                  const sig = execPyBlock(lines, cur + 1, bEnd, indent + 1, vars);
+                  if (sig) return sig;
+                }
+                cur = bEnd + 1; break;
+              } else break;
+            }
+            i = cur; continue;
+          }
+
+          const forM = trimmed.match(/^for\s+(\w+)\s+in\s+range\s*\(([^)]+)\):$/);
+          if (forM) {
+            const bEnd = blockEnd();
+            const args = forM[2].split(",").map(a => Number(evalExpr(a.trim(), vars)));
+            const [s, e, st] = args.length === 1 ? [0, args[0], 1] : (args.length === 2 ? [args[0], args[1], 1] : args);
+            for (let v = s; st > 0 ? v < e : v > e; v += st) {
+              if (++steps > MAX_STEPS) break;
+              vars[forM[1]] = v;
+              const sig = execPyBlock(lines, i + 1, bEnd, indent + 1, vars);
+              if (sig === "break") break;
+            }
+            i = bEnd + 1; continue;
+          }
+
+          const whM = trimmed.match(/^while\s+(.+):$/);
+          if (whM) {
+            const bEnd = blockEnd();
+            while (evalCond(whM[1], vars)) {
+              if (++steps > MAX_STEPS) break;
+              const sig = execPyBlock(lines, i + 1, bEnd, indent + 1, vars);
+              if (sig === "break") break;
+            }
+            i = bEnd + 1; continue;
+          }
+
+          const pr = trimmed.match(/^print\s*\((.*)\)$/);
+          if (pr) out.push(pr[1].split(",").map(p => evalExpr(p.trim(), vars)).join(" "));
+          i++;
+        }
+        return null;
+      }
+
+      const lines = code.split("\n");
+      if (lang === "C" || lang === "C++" || lang === "Java") {
+        execBraceBlock(lines, 0, lines.length - 1, {});
+      } else if (lang === "Python") {
+        execPyBlock(lines, 0, lines.length - 1, 0, {});
+      } else if (lang === "Bash" || lang === "Kali Terminal") {
+        const vfs = { "notes.txt": "BLACKSTROKE recon notes", ".secret": "flag{local_sim}" };
+        lines.forEach(raw => {
+          const line = raw.trim();
+          line.split(/\s*&&\s*/).forEach(cmdRaw => {
+            const cmd = cmdRaw.trim();
+            if (!cmd) return;
+            const er = cmd.match(/^echo\s+(?:["']([^"']*)["']|(\S+))\s*>\s*(\S+)$/);
+            if (er) { vfs[er[3]] = er[1] ?? er[2]; return; }
+            const ea = cmd.match(/^echo\s+(?:["']([^"']*)["']|(\S+))\s*>>\s*(\S+)$/);
+            if (ea) { vfs[ea[3]] = (vfs[ea[3]] ? vfs[ea[3]] + "\n" : "") + (ea[1] ?? ea[2]); return; }
+            const eo = cmd.match(/^echo\s+["']([^"']*)["']$|^echo\s+(.*)$/);
+            if (eo) { out.push((eo[1] ?? eo[2]).trim()); return; }
+            const cm = cmd.match(/^cat\s+(\S+)$/);
+            if (cm) { out.push(vfs[cm[1]] !== undefined ? vfs[cm[1]] : `cat: ${cm[1]}: No such file or directory`); return; }
+            if (cmd === "ls") { out.push(Object.keys(vfs).filter(f => !f.startsWith(".")).sort().join("  ")); return; }
+            if (/^ls\s+-l?a/.test(cmd)) { out.push([".", "..", ...Object.keys(vfs).sort()].join("  ")); return; }
+            const tm = cmd.match(/^touch\s+(\S+)$/); if (tm) { if (vfs[tm[1]] === undefined) vfs[tm[1]] = ""; return; }
+            const rm = cmd.match(/^rm\s+(?:-rf?\s+)?(\S+)$/); if (rm) { delete vfs[rm[1]]; return; }
+            if (cmd === "whoami") { out.push(lang === "Kali Terminal" ? "kali" : "amrajput"); return; }
+            if (cmd === "pwd") { out.push(lang === "Kali Terminal" ? "/home/kali/blackstroke" : "/home/amrajput"); return; }
+            if (cmd.startsWith("nmap")) { out.push("[Preview] Valid Nmap scan syntax."); return; }
+          });
+        });
+      } else if (lang === "CMD / PowerShell") {
+        const psVars = {};
+        lines.forEach(raw => {
+          const line = raw.trim();
+          const psAssign = line.match(/^\$([a-zA-Z_]\w*)\s*=\s*["']?([^"']*)["']?$/);
+          if (psAssign) { psVars["$" + psAssign[1]] = psAssign[2]; return; }
+          const wh = line.match(/^Write-Host\s+["']([^"']*)["'](?:\s+-.*)?$|^Write-Host\s+([^-]+?)(?:\s+-.*)?$/i);
+          if (wh) {
+            let msg = (wh[1] ?? wh[2] ?? "").trim();
+            msg = msg.replace(/\$[a-zA-Z_]\w*/g, m => psVars[m] !== undefined ? psVars[m] : m);
+            out.push(msg);
+          }
+        });
+      } else if (lang === "SQL" && /\bSELECT\b/i.test(code)) {
+        out.push("[Preview] SQL SELECT syntax validated.");
+      }
+
+      if (dsaModeBox && dsaModeBox.checked) {
+                const isBaby = babyModeBox && babyModeBox.checked;
+        dsaExplainEl.innerHTML = isBaby ? getBabyExplanation(code) : getDsaExplanation(code);
+        const [bt, bs] = getBigO(code);
+        const btEl = document.getElementById("bigoTime"), bsEl = document.getElementById("bigoSpace");
+        if (btEl) btEl.textContent = "Time: " + bt;
+        if (bsEl) bsEl.textContent = "Space: " + bs;
+        const qEl = document.getElementById("dsaQuiz");
+        if (qEl) qEl.innerHTML = getQuizPrompt(code);
+        const pEl = document.getElementById("perfBadge");
+        if (pEl) pEl.textContent = `${dsaTrace.length} ops • <2ms`;
+        const vEl = document.getElementById("dsaViz");
+        if (vEl) {
+          const lastArr = [...dsaTrace].reverse().find(t => t.includes("["));
+          if (lastArr) {
+            const m = lastArr.match(/\[([^\]]*)\]/);
+            const items = m && m[1].trim() ? m[1].split(",").map(x => x.trim()) : [];
+            vEl.innerHTML = items.length
+              ? items.map(x => `<span class="viz-box">${escapeHtml(x)}</span>`).join(`<span class="viz-arrow">→</span>`)
+              : `<span style="color:var(--muted);font-size:0.7rem;">Empty</span>`;
+          } else {
+            const nodes = [...dsaTrace].filter(t => t.startsWith("new ")).map(t => t.replace(/^new \w+\(|\) allocated$/g, ""));
+            vEl.innerHTML = nodes.length
+              ? nodes.map(x => `<span class="viz-box">${escapeHtml(x)}</span>`).join(`<span class="viz-arrow">→</span>`) + `<span class="viz-arrow">→ NULL</span>`
+              : `<span style="color:var(--muted);font-size:0.7rem;">Run a Stack, Queue, Linked List, or Heap to see live blocks here.</span>`;
+          }
+        }
+        dsaStepsEl.innerHTML = dsaTrace.length
+          ? dsaTrace.map((st, idx) => `<div class="dsa-step"><b>#${idx + 1}</b> ${escapeHtml(st)}</div>`).join("")
+          : `<div class="dsa-step">No DSA operations traced yet (try push/pop, new Node, or a recursive call).</div>`;
+      }
+
+      consoleOut.innerHTML = out.length
+        ? escapeHtml(out.join("\n").replace(/\n+$/, ""))
+        : `<span class="console-dim">No printable output detected yet.</span>`;
+    }
+
+    function evalToken(tok, vars) {
+      if ((tok.startsWith('"') && tok.endsWith('"')) || (tok.startsWith("'") && tok.endsWith("'"))) return tok.slice(1, -1);
+      if (vars[tok] !== undefined) return vars[tok];
+      let expr = tok;
+      Object.keys(vars).forEach(k => { expr = expr.replace(new RegExp(`\\b${k}\\b`, "g"), vars[k]); });
+      if (/^[\d\s+\-*/().]+$/.test(expr)) { try { return String(Function(`return (${expr})`)()); } catch {} }
+      return tok;
+    }
+    function escapeHtml(s) { return s.replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+
+    function checkBrackets(code) {
+      const issues = [], stack = [];
+      const pairs = {"(":")","{":"}","[":"]"}, closers = {")":"(","}":"{","]":"["};
+      const lines = code.split("\n");
+      let inS=false, inD=false;
+      lines.forEach((line, idx) => {
+        const ln = idx + 1;
+        for (let i=0;i<line.length;i++) {
+          const ch=line[i], prev=line[i-1];
+          if (ch==="'" && !inD && prev!=="\\") inS=!inS;
+          else if (ch==='"' && !inS && prev!=="\\") inD=!inD;
+          if (inS || inD) continue;
+          if (pairs[ch]) stack.push({ch,ln});
+          else if (closers[ch]) {
+            if (!stack.length || stack[stack.length-1].ch !== closers[ch]) issues.push({type:"error",line:ln,title:"Unmatched Bracket",msg:`Unexpected '${ch}'.`});
+            else stack.pop();
+          }
+        }
+      });
+      stack.forEach(item=>issues.push({type:"error",line:item.ln,title:"Unclosed Bracket",msg:`'${item.ch}' on line ${item.ln} is never closed.`}));
+      if (inS || inD) issues.push({type:"error",line:lines.length,title:"Unclosed String",msg:`Unclosed quote.`});
+      return issues;
+    }
+
+    function checkFaults(lang, code) {
+      const issues = [], lines = code.split("\n");
+      let inBlockComment = false;
+      lines.forEach((raw, idx) => {
+        const line = raw.trim(), ln = idx + 1;
+        if (inBlockComment) {
+          if (line.includes("*/")) inBlockComment = false;
+          return;
+        }
+        if (line.startsWith("/*")) {
+          if (!line.includes("*/")) inBlockComment = true;
+          return;
+        }
+        if (!line || line.startsWith("//") || line.startsWith("#")) return;
+        if (lang==="C") {
+          if (/printf\s*\(\s*"[^"]*%[dfsc][^"]*"\s*,\s*&\w+/.test(line)) {
+            issues.push({type:"error",line:ln,title:"Address-of (&) in printf",msg:"Passing '&var' to printf prints a pointer/garbage instead of the value. Remove '&'."});
+          }
+        }
+        if (lang==="C"||lang==="C++"||lang==="Java") {
+          if (/\b(gets|strcpy|strcat|sprintf)\s*\(/.test(line)) issues.push({type:"warning",line:ln,title:"Unsafe Function",msg:"Buffer overflow risk."});
+          if (lang==="C++" && /\bcout\s*>>/.test(line)) issues.push({type:"error",line:ln,title:"Operator Mix-up",msg:"Use '<<' with cout."});
+          if (!line.endsWith(";") && !line.endsWith("{") && !line.endsWith("}") && !line.startsWith("#") && !/^(\}\s*else\b|if|else|for|while|switch|case\b|default\s*:|public\s+class|class)\b/.test(line) && !line.endsWith(":")) {
+            issues.push({type:"error",line:ln,title:"Missing Semicolon",msg:`${lang} statement needs ';'.`});
+          }
+        }
+        if (lang==="Python") {
+          if (/^(def|class|if|elif|else|for|while|try|except|finally)\b/.test(line) && !line.endsWith(":")) issues.push({type:"error",line:ln,title:"Missing Colon",msg:"Add ':' at end of header."});
+          if (/\beval\s*\(|\bexec\s*\(/.test(line)) issues.push({type:"warning",line:ln,title:"Dangerous Sink",msg:"eval()/exec() allows code execution."});
+        }
+        if (lang==="SQL" && /\bOR\s+1\s*=\s*1\b/i.test(line)) issues.push({type:"warning",line:ln,title:"SQLi Tautology",msg:"Classic 'OR 1=1' pattern."});
+      });
+      return issues;
+    }
+
+    function analyze() {
+      const code = input.value;
+      const totalLines = code ? code.split("\n").length : 1;
+      lineCount.textContent = code ? totalLines : 0;
+      const lnEl = document.getElementById("lineNumbers");
+      if (lnEl) lnEl.textContent = Array.from({length: totalLines}, (_, i) => i + 1).join("\n");
+      if (!code.trim()) {
+        langBadge.textContent = "Awaiting Input"; langBadge.className = "badge neutral";
+        execMode.textContent = "IDLE";
+        consoleOut.innerHTML = `<span class="console-dim">Output will appear here live as you type — no F11 required.</span>`;
+        confidenceText.textContent = "0%"; barFill.style.width = "0%";
+        errCount.textContent = "0"; warnCount.textContent = "0";
+        issuesList.innerHTML = `<div class="issue clean"><div class="issue-head">Ready</div><div class="issue-msg">Syntax faults and security flags update on every keystroke.</div></div>`;
+        return;
+      }
+      const { lang, confidence } = detectLanguage(code);
+      const needsStdin = /\b(scanf|cin\s*>>|input\s*\()\b/.test(code);
+      if (needsStdin && !stdinDrawer.classList.contains("open")) {
+        stdinDrawer.classList.add("open");
+        stdinToggle.classList.add("open");
+        stdinToggle.textContent = "− stdin";
+      }
+      langBadge.textContent = lang === "Unknown" ? "Unknown" : `Detected: ${lang}`;
+      langBadge.className = lang === "Unknown" ? "badge neutral" : "badge";
+      confidenceText.textContent = `${confidence}%`; barFill.style.width = `${confidence}%`;
+      runLiveOutput(lang, code);
+      const allIssues = [...checkBrackets(code), ...checkFaults(lang, code)];
+      const errors = allIssues.filter(i=>i.type==="error").length;
+      const warnings = allIssues.filter(i=>i.type==="warning").length;
+      const errLines = new Set(allIssues.filter(i=>i.type==="error").map(i=>i.line));
+      const warnLines = new Set(allIssues.filter(i=>i.type==="warning").map(i=>i.line));
+      const lnGutter = document.getElementById("lineNumbers");
+      if (lnGutter) {
+        const total = code ? code.split("\n").length : 1;
+        lnGutter.innerHTML = Array.from({length: total}, (_, idx) => {
+          const n = idx + 1;
+          const cls = errLines.has(n) ? "ln-row ln-err" : (warnLines.has(n) ? "ln-row ln-warn" : "ln-row");
+          return `<div class="${cls}">${n}</div>`;
+        }).join("");
+      }
+      errCount.textContent = errors; errCount.className = errors ? "stat-val err" : "stat-val";
+      warnCount.textContent = warnings; warnCount.className = warnings ? "stat-val warn" : "stat-val";
+      issuesList.innerHTML = allIssues.length
+        ? allIssues.map(i=>`<div class="issue ${i.type}"><div class="issue-head"><span>${i.title}</span><span class="issue-line">L${i.line}</span></div><div class="issue-msg">${i.msg}</div></div>`).join("")
+        : `<div class="issue clean"><div class="issue-head">Clean Pass</div><div class="issue-msg">No faults flagged for ${lang}.</div></div>`;
+    }
+
+    const savedCode = localStorage.getItem("bs_code");
+    
+    if (savedCode) input.value = savedCode;
+    
+    if (savedCode) analyze();
+
+    input.addEventListener("scroll", () => {
+      const lnEl = document.getElementById("lineNumbers");
+      if (lnEl) lnEl.scrollTop = input.scrollTop;
+    });
+    input.addEventListener("input", () => {
+      localStorage.setItem("bs_code", input.value);
+      analyze();
+    });
+    if (stdinInput) { stdinInput.addEventListener("input", () => {
+      localStorage.setItem("bs_stdin", stdinInput.value);
+      analyze();
+    }); }
+    // === BATCH 1 JS: Ctrl+K Palette, Saved Manager, Themes, Font Zoom, Drag-Drop, Status Bar, Copy, Notes, Voice, Real-World ===
+    let curFontPx = 13.5;
+    function changeFont(delta) {
+      curFontPx = Math.max(10, Math.min(22, curFontPx + delta));
+      input.style.fontSize = curFontPx + "px";
+    }
+
+    function copyConsoleOut() {
+      const txt = consoleOut.innerText || "";
+      navigator.clipboard.writeText(txt).then(() => alert("Output copied to clipboard!"));
+    }
+
+    function updateStatusBar() {
+      const pos = input.selectionStart || 0;
+      const before = input.value.slice(0, pos).split("\n");
+      const ln = before.length, col = before[before.length - 1].length + 1;
+      const cp = document.getElementById("cursorPos"), cc = document.getElementById("charCount");
+      if (cp) cp.textContent = `Ln ${ln}, Col ${col}`;
+      if (cc) cc.textContent = `${input.value.length} chars • Drop file to load`;
+    }
+    input.addEventListener("keyup", updateStatusBar);
+    input.addEventListener("click", updateStatusBar);
+    input.addEventListener("input", updateStatusBar);
+    updateStatusBar();
+
+    // Drag & Drop File Loader
+    input.addEventListener("dragover", (e) => { e.preventDefault(); input.classList.add("drop-active"); });
+    input.addEventListener("dragleave", () => input.classList.remove("drop-active"));
+    input.addEventListener("drop", (e) => {
+      e.preventDefault();
+      input.classList.remove("drop-active");
+      const f = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { input.value = String(r.result || ""); localStorage.setItem("bs_code", input.value); analyze(); updateStatusBar(); };
+      r.readAsText(f);
+    });
+
+    // Voice Read-Aloud
+    function speakExplanation() {
+      const txt = (document.getElementById("dsaExplain")?.innerText || "").replace(/^ELI6\s*/i, "");
+      if (!txt || !window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      u.rate = 0.98;
+      window.speechSynthesis.speak(u);
+    }
+
+    // Real-World Use Case Tag
+    function getRealWorldUse(code) {
+      if (/\b(stack|Stack)\b/.test(code)) return "<b>Used in:</b> Browser Back/Forward button, Ctrl+Z Undo/Redo, recursive function calls.";
+      if (/\b(queue|Queue|BFS)\b/i.test(code)) return "<b>Used in:</b> Printer job queues, OS task scheduling, shortest path in unweighted graphs.";
+      if (/Dijkstra|priority_queue|PriorityQueue/i.test(code)) return "<b>Used in:</b> Google Maps / GPS routing, network packet routing (OSPF), CPU scheduling.";
+      if (/Trie/i.test(code)) return "<b>Used in:</b> Search engine autocomplete, spell checkers, IP prefix routing.";
+      if (/Hash Map|HashMap|unordered_map/i.test(code)) return "<b>Used in:</b> Database indexing, password/session caching, counting word frequencies.";
+      if (/Union-Find|Disjoint Set/i.test(code)) return "<b>Used in:</b> Network connectivity checks, Kruskal's MST, social-network friend groups.";
+      if (/B-Tree/i.test(code)) return "<b>Used in:</b> SQL databases (MySQL/PostgreSQL indexes) and disk filesystems.";
+      if (/BST|AVL/i.test(code)) return "<b>Used in:</b> Sorted sets/maps, fast range queries, auto-balancing lookup indexes.";
+      if (/LinkedList|next/i.test(code)) return "<b>Used in:</b> Music playlists (prev/next), LRU caches, dynamic memory allocators.";
+      if (/Binary Search/i.test(code)) return "<b>Used in:</b> Git bisect, searching sorted databases, dictionary lookups.";
+      return "<b>Used in:</b> Core software engineering, competitive programming, and interview labs.";
+    }
+
+    // Hook Real-World tag into DSA Drawer render
+    const _origAnalyze = analyze;
+    analyze = function() {
+      _origAnalyze();
+      const rw = document.getElementById("realWorldTag");
+      if (rw) rw.innerHTML = getRealWorldUse(input.value || "");
+    };
+
+    // Saved Snippets Manager
+    function openSavedModal() {
+      renderSavedList();
+      document.getElementById("savedBackdrop").classList.add("open");
+    }
+    function renderSavedList() {
+      const list = document.getElementById("savedList");
+      const saved = JSON.parse(localStorage.getItem("bs_saved_snippets") || "{}");
+      const keys = Object.keys(saved);
+      if (!keys.length) {
+        list.innerHTML = `<div style="padding:12px;color:var(--muted);font-size:0.78rem;">No saved snippets yet. Click <b>Save</b> in the toolbar to bookmark your code!</div>`;
+        return;
+      }
+      list.innerHTML = keys.map(k => `
+        <div class="bs-modal-item" style="cursor:default;">
+          <button style="background:0;border:0;color:#fff;cursor:pointer;text-align:left;flex:1;font-weight:700;" onclick="loadSavedSnippet(${JSON.stringify(k).replace(/"/g,'&quot;')})">${escapeHtml(k)}</button>
+          <div style="display:flex;gap:5px;">
+            <button class="pb-btn" onclick="deleteSavedSnippet(${JSON.stringify(k).replace(/"/g,'&quot;')})">Delete</button>
+          </div>
+        </div>`).join("");
+    }
+    function loadSavedSnippet(name) {
+      const saved = JSON.parse(localStorage.getItem("bs_saved_snippets") || "{}");
+      if (saved[name] !== undefined) {
+        input.value = saved[name];
+        localStorage.setItem("bs_code", input.value);
+        document.getElementById("savedBackdrop").classList.remove("open");
+        analyze(); updateStatusBar();
+      }
+    }
+    function deleteSavedSnippet(name) {
+      const saved = JSON.parse(localStorage.getItem("bs_saved_snippets") || "{}");
+      delete saved[name];
+      localStorage.setItem("bs_saved_snippets", JSON.stringify(saved));
+      renderSavedList();
+    }
+
+    // Quick Notes Scratchpad
+    const notesArea = document.getElementById("notesArea");
+    if (notesArea) {
+      notesArea.value = localStorage.getItem("bs_notes") || "";
+      notesArea.addEventListener("input", () => localStorage.setItem("bs_notes", notesArea.value));
+    }
+    function openNotesModal() { document.getElementById("notesBackdrop").classList.add("open"); }
+
+    // Theme Switcher + Command Palette (Ctrl+K)
+    function setTheme(t) {
+      if (t === "default") document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem("bs_theme", t);
+    }
+    const savedTheme = localStorage.getItem("bs_theme");
+    if (savedTheme && savedTheme !== "default") setTheme(savedTheme);
+
+    const cmdItems = [
+      { label: "DSA: Stack", tag: "LINEAR", run: () => loadDSA("stack") },
+      { label: "DSA: Queue", tag: "LINEAR", run: () => loadDSA("queue") },
+      { label: "DSA: Linked List", tag: "LINEAR", run: () => loadDSA("linkedlist") },
+      { label: "DSA: Doubly Linked List", tag: "LINEAR", run: () => loadDSA("doublyll") },
+      { label: "DSA: Binary Tree", tag: "TREE", run: () => loadDSA("tree") },
+      { label: "DSA: BST", tag: "TREE", run: () => loadDSA("bst") },
+      { label: "DSA: AVL Tree", tag: "TREE", run: () => loadDSA("avl") },
+      { label: "DSA: B-Tree", tag: "TREE", run: () => loadDSA("btree") },
+      { label: "DSA: Trie", tag: "TREE", run: () => loadDSA("trie") },
+      { label: "DSA: Min-Heap", tag: "HEAP", run: () => loadDSA("heap") },
+      { label: "DSA: Max-Heap", tag: "HEAP", run: () => loadDSA("maxheap") },
+      { label: "DSA: Hash Map", tag: "HASH", run: () => loadDSA("hashmap") },
+      { label: "DSA: Graph (BFS)", tag: "GRAPH", run: () => loadDSA("graph") },
+      { label: "DSA: Graph (DFS)", tag: "GRAPH", run: () => loadDSA("dfs") },
+      { label: "DSA: Union-Find", tag: "GRAPH", run: () => loadDSA("dsu") },
+      { label: "DSA: Dijkstra", tag: "GRAPH", run: () => loadDSA("dijkstra") },
+      { label: "DSA: Binary Search", tag: "ALGO", run: () => loadDSA("binsearch") },
+      { label: "DSA: Merge Sort", tag: "ALGO", run: () => loadDSA("mergesort") },
+      { label: "DSA: Quick Sort", tag: "ALGO", run: () => loadDSA("quicksort") },
+      { label: "DSA: Bubble Sort", tag: "ALGO", run: () => loadDSA("bubblesort") },
+      { label: "DSA: Fibonacci", tag: "ALGO", run: () => loadDSA("fib") },
+      { label: "Action: Auto-Format Code", tag: "TOOL", run: () => formatCode() },
+      { label: "Action: Open Saved Library", tag: "TOOL", run: () => openSavedModal() },
+      { label: "Action: Open Scratchpad Notes", tag: "TOOL", run: () => openNotesModal() },
+      { label: "Action: Share Code Link", tag: "TOOL", run: () => shareCodeLink() },
+      { label: "Action: Toggle Zen Mode", tag: "VIEW", run: () => document.body.classList.toggle("zen-mode") },
+      { label: "Theme: Blood Gold (Default)", tag: "THEME", run: () => setTheme("default") },
+      { label: "Theme: Cyber Cyan", tag: "THEME", run: () => setTheme("cyan") },
+      { label: "Theme: Matrix Emerald", tag: "THEME", run: () => setTheme("emerald") },
+      { label: "Theme: Amber Noir", tag: "THEME", run: () => setTheme("noir") }
+    ];
+
+    function openCmdPalette() {
+      const bd = document.getElementById("cmdBackdrop"), inp = document.getElementById("cmdInput");
+      bd.classList.add("open"); inp.value = ""; renderCmdList("");
+      setTimeout(() => inp.focus(), 20);
+    }
+    function renderCmdList(q) {
+      const list = document.getElementById("cmdList");
+      const term = q.trim().toLowerCase();
+      const filtered = cmdItems.filter(it => it.label.toLowerCase().includes(term) || it.tag.toLowerCase().includes(term));
+      list.innerHTML = filtered.map((it, i) =>
+        `<button class="bs-modal-item" onclick="runCmdItem(${cmdItems.indexOf(it)})"><span>${it.label}</span><span class="bs-modal-tag">${it.tag}</span></button>`
+      ).join("") || `<div style="padding:10px;color:var(--muted);font-size:0.78rem;">No matches</div>`;
+    }
+    function runCmdItem(idx) {
+      document.getElementById("cmdBackdrop").classList.remove("open");
+      if (cmdItems[idx]) cmdItems[idx].run();
+    }
+    document.addEventListener("DOMContentLoaded", () => { const ci = document.getElementById("cmdInput"); if (ci) ci.addEventListener("input", (e) => renderCmdList(e.target.value)); const na = document.getElementById("notesArea"); if (na) { na.value = localStorage.getItem("bs_notes") || ""; na.addEventListener("input", () => localStorage.setItem("bs_notes", na.value)); } });
+      // === BATCH 2 JS: SVG Tree, Heap Dual View, Graph, Sorting Bars, Hash Buckets, Trie Path, Hex Pointers, Call-Stack Tower ===
+    function buildSvgTree(values) {
+      if (!values.length) return "";
+      const w = 320, h = values.length > 3 ? 132 : 90;
+      const coords = [];
+      for (let i = 0; i < Math.min(values.length, 7); i++) {
+        const level = Math.floor(Math.log2(i + 1));
+        const posInLevel = i - (Math.pow(2, level) - 1);
+        const nodesInLevel = Math.pow(2, level);
+        const x = (w / (nodesInLevel + 1)) * (posInLevel + 1);
+        const y = 24 + level * 42;
+        coords.push({ x, y, val: values[i] });
+      }
+      let lines = "", nodes = "";
+      for (let i = 0; i < coords.length; i++) {
+        const l = 2 * i + 1, r = 2 * i + 2;
+        if (l < coords.length) lines += `<line x1="${coords[i].x}" y1="${coords[i].y}" x2="${coords[l].x}" y2="${coords[l].y}" stroke="rgba(245,158,11,0.55)" stroke-width="1.8"/>`;
+        if (r < coords.length) lines += `<line x1="${coords[i].x}" y1="${coords[i].y}" x2="${coords[r].x}" y2="${coords[r].y}" stroke="rgba(245,158,11,0.55)" stroke-width="1.8"/>`;
+        nodes += `<circle cx="${coords[i].x}" cy="${coords[i].y}" r="14" fill="rgba(225,29,72,0.32)" stroke="var(--accent-bright)" stroke-width="1.6"/>`
+              + `<text x="${coords[i].x}" y="${coords[i].y + 4}" text-anchor="middle" fill="#fff" font-size="11" font-family="JetBrains Mono, monospace" font-weight="800">${escapeHtml(String(coords[i].val))}</text>`;
+      }
+      return `<div class="viz-svg-wrap"><svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${lines}${nodes}</svg></div>`;
+    }
+
+    function buildSvgGraph(labels) {
+      const n = Math.min(labels.length, 6);
+      if (!n) return "";
+      const cx = 140, cy = 54, rx = 86, ry = 34;
+      const pts = labels.slice(0, n).map((lbl, i) => {
+        const a = (2 * Math.PI * i) / n - Math.PI / 2;
+        return { x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a), lbl };
+      });
+      let edges = "", verts = "";
+      for (let i = 0; i < pts.length; i++) {
+        const next = pts[(i + 1) % pts.length];
+        edges += `<line x1="${pts[i].x}" y1="${pts[i].y}" x2="${next.x}" y2="${next.y}" stroke="rgba(245,158,11,0.45)" stroke-width="1.6"/>`;
+      }
+      pts.forEach((p, idx) => {
+        const fill = idx === 0 ? "rgba(245,158,11,0.45)" : "rgba(225,29,72,0.30)";
+        verts += `<circle cx="${p.x}" cy="${p.y}" r="13" fill="${fill}" stroke="var(--gold)" stroke-width="1.4"/>`
+              + `<text x="${p.x}" y="${p.y + 4}" text-anchor="middle" fill="#fff" font-size="10" font-family="JetBrains Mono, monospace" font-weight="800">${escapeHtml(String(p.lbl))}</text>`;
+      });
+      return `<div class="viz-svg-wrap"><svg viewBox="0 0 280 108" width="280" height="108">${edges}${verts}</svg></div>`;
+    }
+
+    function renderBatch2Visuals(code) {
+      const vEl = document.getElementById("dsaViz");
+      const csWrap = document.getElementById("callStackWrap");
+      const csTower = document.getElementById("callStackTower");
+      if (!vEl) return;
+
+      const stepEls = [...document.querySelectorAll("#dsaSteps .dsa-step")];
+      const traceTexts = stepEls.map(s => s.innerText.replace(/^#\d+\s*/, ""));
+
+      // Call-Stack Tower (#3)
+      const calls = traceTexts.filter(t => t.startsWith("call "));
+      if (csWrap && csTower) {
+        if (calls.length) {
+          csWrap.style.display = "block";
+          csTower.innerHTML = calls.map(c => `<div class="cs-frame">${escapeHtml(c)}</div>`).join("");
+        } else {
+          csWrap.style.display = "none";
+          csTower.innerHTML = "";
+        }
+      }
+
+      // 1) Sorting Bar-Chart (#6)
+      if (/Bubble Sort|Merge Sort|Quick Sort/i.test(code)) {
+        const nums = (code.match(/\b\d+\b/g) || ["38", "27", "43", "3"]).map(Number).filter(n => n > 0 && n < 200).slice(0, 8);
+        const max = Math.max(...nums, 1);
+        vEl.innerHTML = `<div class="sort-bars">${nums.map(n => `<div class="sort-bar" style="height:${Math.max(16, Math.round((n / max) * 52))}px"><span>${n}</span></div>`).join("")}</div>`;
+        return;
+      }
+
+      // 2) Trie Character Path (#9)
+      if (/Trie/i.test(code)) {
+        const wm = code.match(/word\s*=\s*["']([^"']+)["']/i);
+        const word = wm ? wm[1] : "ctf";
+        vEl.innerHTML = `<div class="trie-path"><span class="viz-box">root</span>${word.split("").map(ch => `<span class="viz-arrow">→</span><span class="trie-char">${escapeHtml(ch)}</span>`).join("")}<span class="viz-arrow">★</span></div>`;
+        return;
+      }
+
+      // 3) Hash Table Buckets (#8)
+      if (/Hash Map|HashMap|unordered_map/i.test(code)) {
+        vEl.innerHTML = `<div class="hash-buckets">`
+          + `<div class="hb-cell"><b>[0]</b> empty</div>`
+          + `<div class="hb-cell"><b>[1]</b> AMRajput → 95</div>`
+          + `<div class="hb-cell"><b>[2]</b> empty</div>`
+          + `</div>`;
+        return;
+      }
+
+      // 4) Graph Node/Edge Preview (#2)
+      if (/BFS|DFS|Dijkstra|Union-Find/i.test(code)) {
+        const lastArr = [...traceTexts].reverse().find(t => t.includes("["));
+        const m = lastArr ? lastArr.match(/\[([^\]]*)\]/) : null;
+        const items = m && m[1].trim() ? m[1].split(",").map(x => x.trim()) : ["1", "2", "3"];
+        vEl.innerHTML = buildSvgGraph(items);
+        return;
+      }
+
+      // 5) Heap Tree + Array Dual View (#7)
+      if (/\b(priority_queue|PriorityQueue|heapq)\b/i.test(code)) {
+        const lastArr = [...traceTexts].reverse().find(t => t.includes("["));
+        const m = lastArr ? lastArr.match(/\[([^\]]*)\]/) : null;
+        const items = m && m[1].trim() ? m[1].split(",").map(x => x.trim()) : [];
+        if (items.length) {
+          vEl.innerHTML = `<div class="viz-dual-label">Tree View</div>${buildSvgTree(items)}`
+            + `<div class="viz-dual-label">Array View</div>${items.map((x, idx) => `<span class="viz-node-col"><span class="viz-box">${escapeHtml(x)}</span><span class="viz-hex">[${idx}]</span></span>`).join("")}`;
+          return;
+        }
+      }
+
+      // 6) Binary Tree / BST / AVL / B-Tree SVG (#1)
+      if (/\b(left|right|inorder|preorder|postorder|BST|AVL|B-Tree)\b/i.test(code)) {
+        const nodeVals = traceTexts.filter(t => t.startsWith("new ")).map(t => t.replace(/^new \w+\(|\) allocated$/g, ""));
+        const fallback = nodeVals.length ? nodeVals : ["20", "10", "30"];
+        vEl.innerHTML = buildSvgTree(fallback);
+        return;
+      }
+
+      // 7) Linked List with Pointer Arrows & Simulated Hex Addresses (#4 & #5)
+      const llNodes = traceTexts.filter(t => t.startsWith("new ")).map(t => t.replace(/^new \w+\(|\) allocated$/g, ""));
+      if (llNodes.length) {
+        vEl.innerHTML = `<span class="viz-arrow">head →</span>`
+          + llNodes.map((val, i) => {
+            const addr = "0x" + (0x100 + i * 4).toString(16);
+            return `<span class="viz-node-col"><span class="viz-box">${escapeHtml(val)}</span><span class="viz-hex">${addr}</span></span>`;
+          }).join(`<span class="viz-arrow">→</span>`)
+          + `<span class="viz-arrow">→ NULL</span>`;
+      }
+    }
+
+    const _b2PrevAnalyze = analyze;
+    analyze = function() {
+      _b2PrevAnalyze();
+      if (dsaModeBox && dsaModeBox.checked) renderBatch2Visuals(input.value || "");
+    };
+      // === BATCH 3 JS: Clean & Null-Safe ===
+    let edTabs = null, activeTabId = "tab_1", snapStack = [""], snapIdx = 0, ligOn = true, _snapTimer = null;
+
+    function getEd() { return document.getElementById("codeInput") || (typeof input !== "undefined" ? input : null); }
+
+    function initBatch3() {
+      const ed = getEd();
+      try { edTabs = JSON.parse(localStorage.getItem("bs_tabs") || "null"); } catch { edTabs = null; }
+      activeTabId = localStorage.getItem("bs_active_tab") || "tab_1";
+      if (!Array.isArray(edTabs) || !edTabs.length) {
+        edTabs = [{ id: "tab_1", name: "main.cpp", code: ed ? ed.value : "" }];
+        activeTabId = "tab_1";
+      }
+      snapStack = [ed ? ed.value : ""];
+      snapIdx = 0;
+      renderTabs();
+      if (ed) {
+        ed.addEventListener("input", () => {
+          saveTabs();
+          clearTimeout(_snapTimer);
+          _snapTimer = setTimeout(pushSnap, 500);
+        });
+      }
+    }
+
+    function saveTabs() {
+      const ed = getEd();
+      if (!ed || !edTabs) return;
+      const cur = edTabs.find(t => t.id === activeTabId);
+      if (cur) cur.code = ed.value;
+      localStorage.setItem("bs_tabs", JSON.stringify(edTabs));
+      localStorage.setItem("bs_active_tab", activeTabId);
+    }
+
+    function renderTabs() {
+      const bar = document.getElementById("tabBar");
+      if (!bar || !edTabs) return;
+      bar.innerHTML = edTabs.map(t => `
+        <div class="ed-tab ${t.id === activeTabId ? 'active' : ''}" onclick="switchTab('${t.id}')" ondblclick="renameTab('${t.id}')" title="Double-click to rename">
+          <span>${t.name}</span>
+          ${edTabs.length > 1 ? `<span class="ed-tab-close" onclick="event.stopPropagation();closeTab('${t.id}')">×</span>` : ''}
+        </div>
+      `).join("") + `<button class="ed-tab-add" type="button" onclick="addTab()" title="New tab">+ New</button>`;
+    }
+
+    function switchTab(id) {
+      const ed = getEd();
+      if (!ed || id === activeTabId) return;
+      saveTabs();
+      activeTabId = id;
+      const t = edTabs.find(x => x.id === id);
+      if (t) { ed.value = t.code; localStorage.setItem("bs_code", ed.value); if (typeof analyze === "function") analyze(); }
+      renderTabs(); saveTabs();
+    }
+
+    function addTab() {
+      const ed = getEd();
+      if (!ed) return;
+      saveTabs();
+      const id = "tab_" + Date.now();
+      const name = prompt("Tab name:", "snippet_" + (edTabs.length + 1) + ".cpp") || ("file_" + (edTabs.length + 1) + ".txt");
+      edTabs.push({ id, name, code: "" });
+      activeTabId = id;
+      ed.value = "";
+      renderTabs(); saveTabs();
+      if (typeof analyze === "function") analyze();
+    }
+
+    function renameTab(id) {
+      const t = edTabs && edTabs.find(x => x.id === id);
+      if (!t) return;
+      const nn = prompt("Rename tab:", t.name);
+      if (nn && nn.trim()) { t.name = nn.trim(); renderTabs(); saveTabs(); }
+    }
+
+    function closeTab(id) {
+      const ed = getEd();
+      if (!edTabs || edTabs.length <= 1) return;
+      edTabs = edTabs.filter(x => x.id !== id);
+      if (activeTabId === id) {
+        activeTabId = edTabs[0].id;
+        if (ed) ed.value = edTabs[0].code;
+        if (typeof analyze === "function") analyze();
+      }
+      renderTabs(); saveTabs();
+    }
+
+    function toggleFindBar() {
+      const fb = document.getElementById("findBar");
+      if (!fb) return;
+      fb.classList.toggle("open");
+      if (fb.classList.contains("open")) {
+        const fq = document.getElementById("findQuery");
+        if (fq) { fq.focus(); updateFindCount(); }
+      }
+    }
+
+    function updateFindCount() {
+      const ed = getEd(), q = document.getElementById("findQuery")?.value || "", fc = document.getElementById("findCount");
+      if (!fc || !ed) return;
+      if (!q) { fc.textContent = "0 matches"; return; }
+      const n = ed.value.split(q).length - 1;
+      fc.textContent = n + (n === 1 ? " match" : " matches");
+    }
+
+    function findNext() {
+      const ed = getEd(), q = document.getElementById("findQuery")?.value || "";
+      if (!ed || !q) return;
+      let idx = ed.value.indexOf(q, ed.selectionEnd || 0);
+      if (idx === -1) idx = ed.value.indexOf(q, 0);
+      if (idx !== -1) { ed.focus(); ed.setSelectionRange(idx, idx + q.length); }
+      updateFindCount();
+    }
+
+    function replaceOne() {
+      const ed = getEd(), q = document.getElementById("findQuery")?.value || "", r = document.getElementById("replaceQuery")?.value || "";
+      if (!ed || !q) return;
+      if (ed.value.substring(ed.selectionStart, ed.selectionEnd) === q) {
+        ed.value = ed.value.substring(0, ed.selectionStart) + r + ed.value.substring(ed.selectionEnd);
+        pushSnap(); saveTabs(); if (typeof analyze === "function") analyze(); updateFindCount();
+      } else { findNext(); }
+    }
+
+    function replaceAll() {
+      const ed = getEd(), q = document.getElementById("findQuery")?.value || "", r = document.getElementById("replaceQuery")?.value || "";
+      if (!ed || !q) return;
+      ed.value = ed.value.split(q).join(r);
+      pushSnap(); saveTabs(); if (typeof analyze === "function") analyze(); updateFindCount();
+    }
+
+    function pushSnap() {
+      const ed = getEd();
+      if (!ed || snapStack[snapIdx] === ed.value) return;
+      snapStack = snapStack.slice(0, snapIdx + 1);
+      snapStack.push(ed.value);
+      if (snapStack.length > 20) snapStack.shift();
+      snapIdx = snapStack.length - 1;
+    }
+
+    function undoSnap() {
+      const ed = getEd();
+      if (ed && snapIdx > 0) { snapIdx--; ed.value = snapStack[snapIdx]; saveTabs(); if (typeof analyze === "function") analyze(); }
+    }
+
+    function redoSnap() {
+      const ed = getEd();
+      if (ed && snapIdx < snapStack.length - 1) { snapIdx++; ed.value = snapStack[snapIdx]; saveTabs(); if (typeof analyze === "function") analyze(); }
+    }
+
+    function quickFixCode() {
+      const ed = getEd();
+      if (!ed) return;
+      pushSnap();
+      let openBr = 0, closeBr = 0;
+      const fixed = ed.value.split("\n").map(raw => {
+        const t = raw.trim();
+        openBr += (t.match(/\{/g) || []).length;
+        closeBr += (t.match(/\}/g) || []).length;
+        if (!t || t.startsWith("//") || t.startsWith("#") || t.startsWith("/*") || t.endsWith("{") || t.endsWith("}") || t.endsWith(";") || t.endsWith(":") || /^(if|else|for|while|switch|class|struct|public|private|def|import|from)\b/.test(t)) return raw;
+        if (/^(cout|cin|printf|return|int|float|double|string|char|bool)\b/.test(t) && !/[;{}]$/.test(t)) return raw + ";";
+        return raw;
+      });
+      while (openBr > closeBr) { fixed.push("}"); closeBr++; }
+      ed.value = fixed.join("\n");
+      saveTabs();
+      if (typeof analyze === "function") analyze();
+    }
+
+    function toggleLigatures() {
+      const ed = getEd();
+      if (!ed) return;
+      ligOn = !ligOn;
+      ed.classList.toggle("ligatures-on", ligOn);
+      ed.classList.toggle("ligatures-off", !ligOn);
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initBatch3);
+    else initBatch3();
+    // === BATCH 4 JS: Learning & Practice ===
+    const b4Quizzes = [
+      { code: "int x = 3;\nfor(int i=0;i<3;i++) x += i;\ncout << x;", opts: ["3", "6", "9", "0"], ans: 1 },
+      { code: "string s = \"abc\";\ncout << s.length() << s[1];", opts: ["3a", "3b", "2b", "3c"], ans: 1 },
+      { code: "int a = 10, b = 4;\ncout << a % b;", opts: ["2", "2.5", "0", "4"], ans: 0 }
+    ];
+    let b4QIdx = 0;
+
+    function openLearnModal() {
+      const bg = document.getElementById("learnModalBg");
+      if (!bg) return;
+      bg.classList.add("open");
+      populateExplain();
+      renderQuiz();
+    }
+    function closeLearnModal() {
+      const bg = document.getElementById("learnModalBg");
+      if (bg) bg.classList.remove("open");
+    }
+    function switchLearnTab(name, btn) {
+      document.querySelectorAll(".learn-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".learn-pane").forEach(p => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const pane = document.getElementById("lp-" + name);
+      if (pane) pane.classList.add("active");
+    }
+    function populateExplain() {
+      const ed = document.getElementById("codeInput");
+      const code = ed ? ed.value : "";
+      const b = document.getElementById("babyExplain"), p = document.getElementById("proExplain");
+      if (!b || !p) return;
+      const lines = code.split("\n").filter(l => l.trim()).length;
+      const hasLoop = /\b(for|while)\b/.test(code);
+      const hasCout = /\b(cout|print|printf)\b/.test(code);
+      b.innerHTML = `Your code has <b>${lines} active lines</b>. ` +
+        (hasLoop ? "It repeats some steps in a loop. " : "It runs straight from top to bottom. ") +
+        (hasCout ? "At the end, it prints the answer on screen." : "Add a print/cout line to see output.");
+      p.innerHTML = `Static scan: <b>${lines} LOC</b> | Loop construct: <b>${hasLoop ? "Detected" : "None"}</b> | I/O stream: <b>${hasCout ? "Present" : "None"}</b>.<br>Check <b>Big-O Chart</b> for growth behavior.`;
+    }
+    function renderQuiz() {
+      const q = b4Quizzes[b4QIdx % b4Quizzes.length];
+      const qc = document.getElementById("quizCode"), qo = document.getElementById("quizOpts"), qm = document.getElementById("quizMsg");
+      if (!qc || !qo) return;
+      qc.textContent = q.code;
+      if (qm) qm.textContent = "Pick an answer.";
+      qo.innerHTML = q.opts.map((opt, i) => `<button class="quiz-opt" type="button" onclick="checkQuiz(${i}, this)">${opt}</button>`).join("");
+    }
+    function checkQuiz(i, btn) {
+      const q = b4Quizzes[b4QIdx % b4Quizzes.length];
+      const qm = document.getElementById("quizMsg");
+      document.querySelectorAll("#quizOpts .quiz-opt").forEach(b => b.disabled = true);
+      if (i === q.ans) { btn.classList.add("ok"); if (qm) qm.textContent = "Correct!"; }
+      else { btn.classList.add("bad"); if (qm) qm.textContent = "Not quite — correct answer: " + q.opts[q.ans]; }
+    }
+    function nextQuiz() { b4QIdx++; renderQuiz(); }
+    function loadBug(idx) {
+      const bugs = [
+        "#include <iostream>\nusing namespace std;\nint main() {\n  cout << \"Fix my semicolon\"\n  return 0;\n}",
+        "#include <iostream>\nusing namespace std;\nint main() {\n  int x = 5;\n  cout << x << endl;\n  return 0;",
+        "#include <iostream>\nusing namespace std;\nint main() {\n  int arr[3] = {1,2,3};\n  for(int i=0; i<=3; i++) cout << arr[i] << endl;\n  return 0;\n}"
+      ];
+      const ed = document.getElementById("codeInput");
+      if (ed && bugs[idx]) {
+        ed.value = bugs[idx];
+        if (typeof saveTabs === "function") saveTabs();
+        if (typeof analyze === "function") analyze();
+        closeLearnModal();
+      }
+    }
+    // === BATCH 5 JS: Export, Print, Backup/Restore & Diff Viewer ===
+    function openExportModal() {
+      const bg = document.getElementById("exportModalBg");
+      if (!bg) return;
+      bg.classList.add("open");
+      const msg = document.getElementById("exportMsg");
+      if (msg) msg.textContent = "";
+      renderDiffView();
+    }
+    function closeExportModal() {
+      const bg = document.getElementById("exportModalBg");
+      if (bg) bg.classList.remove("open");
+    }
+    function downloadActiveTab() {
+      const ed = document.getElementById("codeInput");
+      if (!ed) return;
+      const tab = (typeof edTabs !== "undefined" && Array.isArray(edTabs)) ? edTabs.find(t => t.id === activeTabId) : null;
+      const name = tab ? tab.name : "main.cpp";
+      const blob = new Blob([ed.value], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      const msg = document.getElementById("exportMsg");
+      if (msg) msg.textContent = "Downloaded " + name;
+    }
+    function copyActiveCode() {
+      const ed = document.getElementById("codeInput");
+      const msg = document.getElementById("exportMsg");
+      if (!ed) return;
+      navigator.clipboard.writeText(ed.value).then(() => {
+        if (msg) msg.textContent = "Copied active tab to clipboard.";
+      }).catch(() => {
+        if (msg) msg.textContent = "Copy blocked by browser—select and copy manually.";
+      });
+    }
+    function printActiveCode() {
+      const ed = document.getElementById("codeInput");
+      if (!ed) return;
+      const tab = (typeof edTabs !== "undefined" && Array.isArray(edTabs)) ? edTabs.find(t => t.id === activeTabId) : null;
+      const w = window.open("", "_blank");
+      if (!w) return;
+      const esc = ed.value.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      w.document.write(`<html><head><title>${tab ? tab.name : "Code"}</title></head><body style="font-family:monospace;padding:20px;"><h3>${tab ? tab.name : "main.cpp"}</h3><pre>${esc}</pre></body></html>`);
+      w.document.close();
+      w.print();
+    }
+    function exportAllBackup() {
+      if (typeof saveTabs === "function") saveTabs();
+      const data = {
+        tabs: JSON.parse(localStorage.getItem("bs_tabs") || "[]"),
+        activeTab: localStorage.getItem("bs_active_tab") || "tab_1",
+        notes: localStorage.getItem("bs_notes") || ""
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "blackstroke_backup.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      const msg = document.getElementById("exportMsg");
+      if (msg) msg.textContent = "Saved blackstroke_backup.json";
+    }
+    function restoreAllBackup(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.tabs) && data.tabs.length) {
+            localStorage.setItem("bs_tabs", JSON.stringify(data.tabs));
+            localStorage.setItem("bs_active_tab", data.activeTab || data.tabs[0].id);
+            if (typeof data.notes === "string") localStorage.setItem("bs_notes", data.notes);
+            location.reload();
+          }
+        } catch {
+          const msg = document.getElementById("exportMsg");
+          if (msg) msg.textContent = "Invalid backup JSON file.";
+        }
+      };
+      reader.readAsText(file);
+    }
+    function renderDiffView() {
+      const ed = document.getElementById("codeInput");
+      const db = document.getElementById("diffBefore"), da = document.getElementById("diffAfter");
+      if (!ed || !db || !da) return;
+      const prev = (typeof snapStack !== "undefined" && snapStack.length > 1) ? snapStack[Math.max(0, snapIdx - 1)] : ed.value;
+      const pLines = prev.split("\n"), cLines = ed.value.split("\n");
+      const max = Math.max(pLines.length, cLines.length);
+      let bHtml = "", aHtml = "";
+      for (let i = 0; i < max; i++) {
+        const pl = pLines[i] ?? "", cl = cLines[i] ?? "";
+        const escP = pl.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+        const escC = cl.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+        if (pl === cl) {
+          bHtml += `<span>${escP || " "}</span><br>`;
+          aHtml += `<span>${escC || " "}</span><br>`;
+        } else {
+          bHtml += `<span class="diff-del">- ${escP}</span>`;
+          aHtml += `<span class="diff-add">+ ${escC}</span>`;
+        }
+      }
+      db.innerHTML = bHtml;
+      da.innerHTML = aHtml;
+    }
+    // === DSA BOOK JS: Zero-Prerequisite PDF-Style Reader ===
+    const dsaChapters = [
+      {
+        title: "1. What Is DSA?",
+        tag: "Chapter 1 of 10",
+        body: `
+          <p>You do <b>not</b> need C++, Python, OOP, or any coding background to learn Data Structures and Algorithms.</p>
+          <p><b>Data Structure</b> = how you organize stuff.<br><b>Algorithm</b> = the step-by-step recipe to find, sort, or change that stuff.</p>
+          <div class="pdf-box"><b>Real-life example:</b> A messy pile of clothes on a bed takes forever to search. A folded wardrobe with shelves is a <b>Data Structure</b>. Checking the "Shirts" shelf first is an <b>Algorithm</b>.</div>
+          <h3>The Two Questions We Always Ask</h3>
+          <ul>
+            <li><b>Time:</b> How fast does it finish when the data gets huge?</li>
+            <li><b>Space:</b> How much extra room (memory) does it need?</li>
+          </ul>`
+      },
+      {
+        title: "2. Arrays (Row of Boxes)",
+        tag: "Chapter 2 of 10",
+        body: `
+          <p>An <b>Array</b> is a straight row of numbered boxes sitting side by side.</p>
+          <div class="pdf-diagram">Index:   [ 0 ]   [ 1 ]   [ 2 ]   [ 3 ]
+Value:   [ 10 ]  [ 25 ]  [ 40 ]  [ 99 ]</div>
+          <h3>Key Rules</h3>
+          <ul>
+            <li>Counting always starts at <b>0</b>, not 1.</li>
+            <li>Jumping straight to box #2 is instant: <b>O(1)</b>.</li>
+            <li>Inserting a new box in the middle forces everyone to shift right: <b>O(n)</b>.</li>
+          </ul>
+          <div class="pdf-box"><b>Think of:</b> Reserved seats in a movie theater row. You know seat 3's exact spot instantly.</div>`
+      },
+      {
+        title: "3. Linked Lists (Treasure Hunt)",
+        tag: "Chapter 3 of 10",
+        body: `
+          <p>Unlike Arrays, a <b>Linked List</b> does not sit side by side. Each box holds a value <b>plus a clue</b> pointing to the next box.</p>
+          <div class="pdf-diagram">[ 10 | → ] ---> [ 25 | → ] ---> [ 40 | NULL ]</div>
+          <h3>Why Use It?</h3>
+          <ul>
+            <li>You can snap a new box into the front without shifting anything.</li>
+            <li>To reach box #4, you must walk from box #1, #2, #3 first.</li>
+          </ul>
+          <div class="pdf-box"><b>Think of:</b> A train where each car only knows which car is hooked directly behind it.</div>`
+      },
+      {
+        title: "4. Stacks (Plate Pile)",
+        tag: "Chapter 4 of 10",
+        body: `
+          <p>A <b>Stack</b> follows one strict rule: <b>LIFO</b> — Last In, First Out.</p>
+          <div class="pdf-diagram">   TOP → [ Plate 3 ]  ← push / pop here
+         [ Plate 2 ]
+         [ Plate 1 ]</div>
+          <ul>
+            <li><b>Push:</b> Put a new item on top.</li>
+            <li><b>Pop:</b> Remove the top item.</li>
+            <li>You never pull a plate from the bottom first.</li>
+          </ul>
+          <div class="pdf-box"><b>Real-life uses:</b> Browser Back button, Ctrl+Z Undo, and tracking function calls.</div>`
+      },
+      {
+        title: "5. Queues (Ticket Line)",
+        tag: "Chapter 5 of 10",
+        body: `
+          <p>A <b>Queue</b> is fair: <b>FIFO</b> — First In, First Out.</p>
+          <div class="pdf-diagram">OUT ← [ Person 1 ] [ Person 2 ] [ Person 3 ] ← IN</div>
+          <ul>
+            <li><b>Enqueue:</b> Join at the back of the line.</li>
+            <li><b>Dequeue:</b> Leave from the front of the line.</li>
+          </ul>
+          <div class="pdf-box"><b>Real-life uses:</b> Printer jobs, customer support queues, and food delivery orders.</div>`
+      },
+      {
+        title: "6. Hash Tables (Locker Map)",
+        tag: "Chapter 6 of 10",
+        body: `
+          <p>A <b>Hash Table</b> turns a label (like <code>"Ali"</code>) straight into a bucket number so you do not have to scan everything.</p>
+          <div class="pdf-diagram">"Ali"  → hash() → Bucket [1] → 95
+"Sara" → hash() → Bucket [4] → 88</div>
+          <ul>
+            <li>Average lookup, insert, and delete are blazing fast: <b>O(1)</b>.</li>
+            <li>If two keys land in the same bucket, that is called a <b>collision</b>.</li>
+          </ul>`
+      },
+      {
+        title: "7. Trees & BST (Family Tree)",
+        tag: "Chapter 7 of 10",
+        body: `
+          <p>A <b>Tree</b> branches downward from a single top node called the <b>root</b>. A <b>Binary Search Tree (BST)</b> adds one sorting rule:</p>
+          <div class="pdf-diagram">        [ 20 ]   ← Root
+       /      \\
+   [ 10 ]    [ 30 ]
+  (smaller)  (bigger)</div>
+          <ul>
+            <li>Everything on the <b>left</b> is smaller than the parent.</li>
+            <li>Everything on the <b>right</b> is larger than the parent.</li>
+            <li>Each step cuts your remaining search in half.</li>
+          </ul>`
+      },
+      {
+        title: "8. Heaps (Priority Line)",
+        tag: "Chapter 8 of 10",
+        body: `
+          <p>A <b>Heap</b> is a complete binary tree that keeps the biggest (or smallest) value right at the top.</p>
+          <div class="pdf-diagram">Max-Heap: Parent >= Children   (biggest on top)
+Min-Heap: Parent <= Children   (smallest on top)</div>
+          <ul>
+            <li>Stored cleanly inside a normal array!</li>
+            <li>For node at index <code>i</code>: left child is at <b>2i + 1</b>, right child is at <b>2i + 2</b>.</li>
+          </ul>
+          <div class="pdf-box"><b>Think of:</b> A hospital ER—the most urgent patient goes first, not whoever arrived earliest.</div>`
+      },
+      {
+        title: "9. Tries & Graphs (Maps & Words)",
+        tag: "Chapter 9 of 10",
+        body: `
+          <p>A <b>Trie</b> stores words letter by letter so autocomplete is instant.</p>
+          <div class="pdf-diagram">root → c → t → f (end)</div>
+          <p>A <b>Graph</b> is dots (<b>vertices</b>) connected by lines (<b>edges</b>)—perfect for Google Maps, social networks, and computer networks.</p>
+          <ul>
+            <li><b>BFS:</b> Explores ring by ring (like ripples in water).</li>
+            <li><b>DFS:</b> Goes as deep down one path as possible before backtracking.</li>
+          </ul>`
+      },
+      {
+        title: "10. Big-O Cheat Sheet",
+        tag: "Chapter 10 of 10",
+        body: `
+          <p><b>Big-O</b> simply measures how fast work grows as the input (<code>n</code>) gets bigger.</p>
+          <ul>
+            <li><b>O(1) Constant:</b> Same speed no matter how big <code>n</code> is.</li>
+            <li><b>O(log n) Logarithmic:</b> Cuts the problem in half each step (Binary Search).</li>
+            <li><b>O(n) Linear:</b> Checks every item once.</li>
+            <li><b>O(n log n):</b> Fast sorting (Merge Sort / Quick Sort average).</li>
+            <li><b>O(n²) Quadratic:</b> Loop inside a loop — slows down quickly on huge data.</li>
+          </ul>
+          <div class="pdf-box"><b>Tip:</b> Click <b>Print / Save PDF</b> at the top right to save any chapter as a standalone PDF file.</div>`
+      }
+    ];
+    let activeBookIdx = 0;
+
+    function openDsaBook() {
+      const bg = document.getElementById("dsaBookBg");
+      if (!bg) return;
+      bg.classList.add("open");
+      renderDsaBookSidebar();
+      renderDsaChapter(activeBookIdx);
+    }
+    function closeDsaBook() {
+      const bg = document.getElementById("dsaBookBg");
+      if (bg) bg.classList.remove("open");
+    }
+    function renderDsaBookSidebar() {
+      const sb = document.getElementById("bookSidebar");
+      if (!sb) return;
+      sb.innerHTML = dsaChapters.map((ch, i) =>
+        `<button class="book-ch-btn ${i === activeBookIdx ? 'active' : ''}" type="button" onclick="renderDsaChapter(${i})">${ch.title}</button>`
+      ).join("");
+    }
+    function renderDsaChapter(idx) {
+      activeBookIdx = idx;
+      const page = document.getElementById("pdfPage");
+      if (!page) return;
+      const ch = dsaChapters[idx];
+      page.innerHTML = `
+        <div class="pdf-page-meta"><span>BlackStroke DSA Handbook</span><span>${ch.tag}</span></div>
+        <h2>${ch.title}</h2>
+        ${ch.body}
+        <div class="book-nav-row">
+          <button class="pdf-nav-btn" type="button" onclick="renderDsaChapter(${idx - 1})" ${idx === 0 ? 'disabled' : ''}>← Previous</button>
+          <span style="font-size:0.75rem;color:#71717a;align-self:center;">Page ${idx + 1} / ${dsaChapters.length}</span>
+          <button class="pdf-nav-btn" type="button" onclick="renderDsaChapter(${idx + 1})" ${idx === dsaChapters.length - 1 ? 'disabled' : ''}>Next →</button>
+        </div>`;
+      renderDsaBookSidebar();
+    }
+    function printDsaChapter() {
+      const ch = dsaChapters[activeBookIdx];
+      const w = window.open("", "_blank");
+      if (!w || !ch) return;
+      w.document.write(`<html><head><title>${ch.title}</title><style>body{font-family:Georgia,serif;max-width:700px;margin:30px auto;line-height:1.65;color:#111;}pre,.pdf-diagram{background:#f4f4f5;padding:12px;border-radius:6px;font-family:monospace;}.pdf-box{border-left:4px solid #e11d48;background:#fafafa;padding:10px 14px;margin:12px 0;}</style></head><body><h2>${ch.title}</h2>${ch.body}</body></html>`);
+      w.document.close();
+      w.print();
+    }
+  </script>
+  <!-- Command Palette (Ctrl+K) -->
+  <div id="cmdBackdrop" class="bs-modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="bs-modal">
+      <div class="bs-modal-head"><span>COMMAND PALETTE</span><span style="opacity:0.7;">ESC to close</span></div>
+      <input id="cmdInput" class="bs-cmd-input" placeholder="Type a DSA topic, action, or theme..." />
+      <div id="cmdList" class="bs-modal-list"></div>
+    </div>
+  </div>
+
+  <!-- Saved Snippets Library -->
+  <div id="savedBackdrop" class="bs-modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="bs-modal">
+      <div class="bs-modal-head"><span>SAVED SNIPPETS LIBRARY</span><button class="pb-btn" onclick="document.getElementById('savedBackdrop').classList.remove('open')">Close</button></div>
+      <div id="savedList" class="bs-modal-list"></div>
+    </div>
+  </div>
+
+  <!-- Quick Notes Scratchpad -->
+  <div id="notesBackdrop" class="bs-modal-backdrop" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="bs-modal">
+      <div class="bs-modal-head"><span>EXAM / DSA SCRATCHPAD (auto-saved)</span><button class="pb-btn" onclick="document.getElementById('notesBackdrop').classList.remove('open')">Close</button></div>
+      <textarea id="notesArea" class="notes-area" placeholder="Jot down Big-O notes, tricky edge cases, or reminders..."></textarea>
+    </div>
+  </div>
+
+  <div id="learnModalBg" class="learn-modal-bg" onclick="if(event.target===this)closeLearnModal()">
+    <div class="learn-modal">
+      <div class="learn-head">
+        <strong style="color:var(--gold);letter-spacing:0.06em;">LEARNING & PRACTICE</strong>
+        <button class="pb-btn" type="button" onclick="closeLearnModal()">✕</button>
+      </div>
+      <div class="learn-tabs">
+        <button class="learn-tab active" type="button" onclick="switchLearnTab('explain', this)">Pro vs Baby</button>
+        <button class="learn-tab" type="button" onclick="switchLearnTab('quiz', this)">Output Quiz</button>
+        <button class="learn-tab" type="button" onclick="switchLearnTab('bughunt', this)">Bug Hunt</button>
+        <button class="learn-tab" type="button" onclick="switchLearnTab('bigo', this)">Big-O Chart</button>
+        <button class="learn-tab" type="button" onclick="switchLearnTab('cheat', this)">Cheatsheet</button>
+      </div>
+      <div id="lp-explain" class="learn-pane active">
+        <div class="split-grid">
+          <div class="learn-card"><h4>Baby Mode</h4><div id="babyExplain">Open a snippet and click Learn to see a simple breakdown.</div></div>
+          <div class="learn-card"><h4>Pro Mode</h4><div id="proExplain">Technical analysis of your active code tab.</div></div>
+        </div>
+      </div>
+      <div id="lp-quiz" class="learn-pane">
+        <div class="learn-card">
+          <h4 id="quizTitle">Trace the Output</h4>
+          <pre id="quizCode" style="margin:6px 0;font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#fde68a;white-space:pre-wrap;"></pre>
+          <div id="quizOpts"></div>
+          <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;">
+            <span id="quizMsg" style="font-size:0.72rem;color:var(--muted);">Pick an answer.</span>
+            <button class="pb-btn" type="button" onclick="nextQuiz()">Next Question →</button>
+          </div>
+        </div>
+      </div>
+      <div id="lp-bughunt" class="learn-pane">
+        <div class="learn-card">
+          <h4>Load a Broken Snippet into the Editor</h4>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <button class="pb-btn" type="button" onclick="loadBug(0)">Missing Semicolon (C++)</button>
+            <button class="pb-btn" type="button" onclick="loadBug(1)">Unclosed Brace (C++)</button>
+            <button class="pb-btn" type="button" onclick="loadBug(2)">Off-by-One Loop (C++)</button>
+          </div>
+          <p style="margin:10px 0 0;color:var(--muted);font-size:0.72rem;">Click any challenge above, close this window, and spot/fix the bug (or hit <b>Fix</b> to compare).</p>
+        </div>
+      </div>
+      <div id="lp-bigo" class="learn-pane">
+        <div class="learn-card" style="text-align:center;">
+          <h4>Time Complexity Curves</h4>
+          <svg viewBox="0 0 360 190" width="100%" style="max-width:420px;">
+            <line x1="35" y1="165" x2="340" y2="165" stroke="#555" stroke-width="1.5"/>
+            <line x1="35" y1="165" x2="35" y2="15" stroke="#555" stroke-width="1.5"/>
+            <path d="M35 155 L335 155" stroke="#22c55e" stroke-width="2" fill="none"/>
+            <text x="300" y="150" fill="#22c55e" font-size="10">O(1)</text>
+            <path d="M35 160 Q120 125 335 112" stroke="#38bdf8" stroke-width="2" fill="none"/>
+            <text x="285" y="108" fill="#38bdf8" font-size="10">O(log n)</text>
+            <path d="M35 165 L335 65" stroke="#f59e0b" stroke-width="2" fill="none"/>
+            <text x="295" y="62" fill="#f59e0b" font-size="10">O(n)</text>
+            <path d="M35 165 Q220 140 315 20" stroke="#e11d48" stroke-width="2" fill="none"/>
+            <text x="255" y="26" fill="#e11d48" font-size="10">O(n²)</text>
+            <text x="180" y="182" fill="#999" font-size="10" text-anchor="middle">Input size (n)</text>
+          </svg>
+        </div>
+      </div>
+      <div id="lp-cheat" class="learn-pane">
+        <div class="split-grid">
+          <div class="learn-card"><h4>C++ Basics</h4><pre style="margin:0;font-family:'JetBrains Mono',monospace;font-size:0.68rem;">vector&lt;int&gt; v = {1,2};&#10;v.push_back(3);&#10;for (int x : v) cout &lt;&lt; x;</pre></div>
+          <div class="learn-card"><h4>Python Basics</h4><pre style="margin:0;font-family:'JetBrains Mono',monospace;font-size:0.68rem;">nums = [1, 2]&#10;nums.append(3)&#10;for x in nums: print(x)</pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="exportModalBg" class="learn-modal-bg" onclick="if(event.target===this)closeExportModal()">
+    <div class="learn-modal">
+      <div class="learn-head">
+        <strong style="color:var(--gold);letter-spacing:0.06em;">EXPORT, DIFF & BACKUP</strong>
+        <button class="pb-btn" type="button" onclick="closeExportModal()">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button class="pb-btn" type="button" onclick="downloadActiveTab()">Download Code</button>
+        <button class="pb-btn" type="button" onclick="copyActiveCode()">Copy Code</button>
+        <button class="pb-btn" type="button" onclick="printActiveCode()">Print / PDF</button>
+        <button class="pb-btn" type="button" onclick="exportAllBackup()">Export Backup (.json)</button>
+        <button class="pb-btn" type="button" onclick="document.getElementById('restoreJsonFile').click()">Restore Backup</button>
+        <input id="restoreJsonFile" type="file" accept=".json" style="display:none;" onchange="restoreAllBackup(event)" />
+      </div>
+      <div id="exportMsg" style="font-size:0.72rem;color:#22c55e;margin-bottom:10px;min-height:16px;"></div>
+      <div class="diff-box">
+        <div class="diff-col"><h5>Last Snapshot (Before)</h5><div id="diffBefore">No previous snapshot yet.</div></div>
+        <div class="diff-col"><h5>Current Code (After)</h5><div id="diffAfter"></div></div>
+      </div>
+    </div>
+  </div>
+  <div id="dsaBookBg" class="book-modal-bg" onclick="if(event.target===this)closeDsaBook()">
+    <div class="book-shell">
+      <div class="book-topbar">
+        <strong style="color:var(--gold);letter-spacing:0.06em;font-size:0.82rem;">BLACKSTROKE DSA HANDBOOK (ZERO-TO-HERO PDF VIEW)</strong>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="pb-btn" type="button" onclick="printDsaChapter()">Print / Save PDF</button>
+          <button class="pb-btn" type="button" onclick="closeDsaBook()">✕</button>
+        </div>
+      </div>
+      <div class="book-body">
+        <div id="bookSidebar" class="book-sidebar"></div>
+        <div class="book-viewer">
+          <div id="pdfPage" class="pdf-page"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="theme.js"></script>
+  <script src="blackstroke-fx.js"></script>
+  <script src="bs-v5-fx.js"></script>
+  <script src="bs-v5-term.js"></script>
+  <script src="bs-v5-intel.js"></script>
+  <script src="bs-v5-compiler-fix.js"></script>
+  <script src="bs-v5-ops.js"></script>
+  <script src="bs-v5-final.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="crimson">
+<head>
+  <script src="bs-v5-perf.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLACKSTROKE — CTF Squad</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0608' stroke='%23e11d48' stroke-width='4'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='28' fill='%23ff2e5b'%3EBS%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root, [data-theme="crimson"] {
+      --bg: #070506; --bg-rad: #240911; --panel: #120a0d; --panel-2: #190d12;
+      --border: #3a1820; --border-hot: #8a1c34; --text: #f5ebed; --muted: #a0868d;
+      --accent: #e11d48; --accent-bright: #ff2e5b; --accent-deep: #881337;
+      --gold: #fbbf24; --glow: 0 0 24px rgba(225,29,72,0.35);
+      --particle: rgba(255,46,91,0.5); --line: rgba(225,29,72,0.16);
+    }
+    [data-theme="gold"] {
+      --bg: #090604; --bg-rad: #261405; --panel: #140e08; --panel-2: #1d140b;
+      --border: #3f2814; --border-hot: #8c4d14; --text: #f7efe6; --muted: #a68c74;
+      --accent: #d97706; --accent-bright: #f59e0b; --accent-deep: #78350f;
+      --gold: #fde68a; --glow: 0 0 24px rgba(245,158,11,0.3);
+      --particle: rgba(245,158,11,0.5); --line: rgba(217,119,6,0.16);
+    }
+    [data-theme="obsidian"] {
+      --bg: #050505; --bg-rad: #171717; --panel: #101010; --panel-2: #181818;
+      --border: #2a2a2a; --border-hot: #525252; --text: #f4f4f5; --muted: #a1a1aa;
+      --accent: #dc2626; --accent-bright: #ef4444; --accent-deep: #7f1d1d;
+      --gold: #fbbf24; --glow: 0 0 22px rgba(239,68,68,0.28);
+      --particle: rgba(239,68,68,0.45); --line: rgba(220,38,38,0.14);
+    }
+    [data-theme="violet"] {
+      --bg: #08040a; --bg-rad: #230c24; --panel: #130916; --panel-2: #1c0d21;
+      --border: #3b1c45; --border-hot: #7c2d6e; --text: #f6ecf7; --muted: #a389aa;
+      --accent: #db2777; --accent-bright: #f43f8e; --accent-deep: #831843;
+      --gold: #fbbf24; --glow: 0 0 24px rgba(244,63,142,0.34);
+      --particle: rgba(244,63,142,0.5); --line: rgba(219,39,119,0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, var(--bg-rad) 0%, var(--bg) 52%), var(--bg);
+      color: var(--text); min-height: 100vh; overflow-x: hidden; line-height: 1.5;
+    }
+    #emberCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .wrapper { position: relative; z-index: 2; }
+
+    /* Reactive Floating Navbar */
+    header { position: sticky; top: 0; z-index: 20; padding: 14px 20px 0; transition: padding 0.25s ease; }
+    header.scrolled { padding: 8px 20px 0; }
+    .nav {
+      max-width: 1220px; margin: 0 auto; padding: 10px 18px;
+      background: rgba(14, 8, 11, 0.78); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+      transition: all 0.25s ease;
+    }
+    header.scrolled .nav {
+      background: rgba(10, 6, 8, 0.94); border-color: var(--border-hot);
+      box-shadow: 0 10px 34px rgba(0,0,0,0.65), var(--glow);
+      padding: 8px 16px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-weight: 900; font-size: 1.08rem; letter-spacing: 0.03em; text-transform: uppercase;
+      color: var(--text); text-decoration: none; white-space: nowrap;
+    }
+    .brand-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--accent-bright); box-shadow: 0 0 12px var(--accent-bright);
+    }
+    .brand b { color: var(--accent-bright); font-weight: 900; }
+    .nav-center {
+      display: flex; align-items: center; gap: 4px;
+      background: rgba(255,255,255,0.03); padding: 4px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .nav-center a {
+      color: var(--muted); text-decoration: none; font-size: 0.8rem; font-weight: 700;
+      padding: 6px 13px; border-radius: 7px; transition: all 0.18s ease;
+    }
+    .nav-center a:hover { color: var(--text); background: rgba(255,255,255,0.07); }
+    .nav-center a.active {
+      color: #fff; background: rgba(225,29,72,0.18);
+      box-shadow: inset 0 0 0 1px var(--border-hot);
+    }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .theme-select {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; outline: none;
+    }
+    .nav-cta {
+      padding: 7px 15px; border-radius: 8px; text-decoration: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+      color: #fff; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em;
+      text-transform: uppercase; border: 1px solid var(--accent-bright);
+      box-shadow: var(--glow); white-space: nowrap; transition: transform 0.15s;
+    }
+    .nav-cta:hover { transform: translateY(-1px); }
+    @media (max-width: 780px) { .nav { flex-wrap: wrap; justify-content: center; } }
+
+    main { max-width: 1220px; margin: 0 auto; padding: 40px 22px 72px; }
+
+    /* Two-column Hero (fills empty right side) */
+    .hero-grid {
+      display: grid; grid-template-columns: 1.25fr 0.85fr; gap: 28px; align-items: center;
+      padding: 20px 0 36px;
+    }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
+
+    .eyebrow {
+      display: inline-flex; padding: 5px 12px; border-radius: 999px;
+      border: 1px solid var(--border-hot); background: rgba(225,29,72,0.12);
+      color: var(--accent-bright); font-size: 0.72rem; font-weight: 800;
+      letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 14px;
+    }
+    .hero h1 { font-size: clamp(2.3rem, 5vw, 3.8rem); font-weight: 900; line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 14px; }
+    .hero h1 span { color: var(--accent-bright); text-shadow: var(--glow); }
+    .hero p { color: var(--muted); font-size: 1.02rem; max-width: 600px; margin-bottom: 24px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      padding: 11px 20px; border-radius: 8px; font-size: 0.84rem; font-weight: 800;
+      text-decoration: none; text-transform: uppercase; letter-spacing: 0.05em;
+      border: 1px solid var(--border-hot); transition: transform 0.15s;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-deep)); color: #fff; box-shadow: var(--glow); }
+    .btn-primary:hover { transform: translateY(-2px); }
+    .btn-ghost { background: var(--panel-2); color: var(--text); }
+
+    /* Hero Terminal Card */
+    .hero-card {
+      background: rgba(15, 8, 11, 0.9); border: 1px solid var(--border-hot);
+      border-radius: 14px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,0.55), var(--glow);
+    }
+    .hc-top {
+      padding: 10px 14px; background: var(--panel-2); border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem;
+      font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .hc-dots { display: flex; gap: 6px; }
+    .hc-dots span { width: 9px; height: 9px; border-radius: 50%; background: var(--border-hot); }
+    .hc-dots span:first-child { background: var(--accent-bright); }
+    .hc-body {
+      padding: 18px; font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.82rem; line-height: 1.75;
+      color: #e6d3d8;
+    }
+    .hc-key { color: var(--accent-bright); font-weight: 700; }
+    .hc-val { color: var(--gold); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 16px 0 42px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .kpi-val { font-size: 1.7rem; font-weight: 900; color: var(--accent-bright); }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+    .section-title { font-size: 1.2rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; margin: 44px 0 18px; display: flex; align-items: center; gap: 10px; }
+    .section-title::before { content: ""; width: 5px; height: 20px; background: var(--accent-bright); box-shadow: var(--glow); border-radius: 2px; }
+
+    .roster-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 16px; }
+    .member {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px 18px;
+      text-align: center; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .member:hover { transform: translateY(-4px); border-color: var(--accent-bright); box-shadow: var(--glow); }
+    .avatar-ring {
+      width: 96px; height: 96px; margin: 0 auto 14px; border-radius: 50%;
+      padding: 3px; background: linear-gradient(135deg, var(--accent-bright), var(--accent-deep));
+      box-shadow: 0 0 18px rgba(225,29,72,0.35);
+    }
+    .avatar-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; background: var(--panel-2); }
+    .member-rank { font-size: 0.7rem; font-weight: 800; color: var(--accent-bright); letter-spacing: 0.08em; text-transform: uppercase; }
+    .member-name { font-size: 1.04rem; font-weight: 800; margin: 5px 0 3px; }
+    .member-role { font-size: 0.82rem; color: var(--muted); }
+
+    .ctf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .ctf-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; transition: border-color 0.2s, transform 0.2s; }
+    .ctf-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .ctf-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+    .ctf-name { font-weight: 800; font-size: 0.96rem; }
+    .ctf-tag { font-size: 0.66rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-hot); color: var(--accent-bright); white-space: nowrap; text-transform: uppercase; }
+    .ctf-meta { font-size: 0.8rem; color: var(--muted); }
+    .ctf-result { margin-top: 8px; font-size: 0.84rem; font-weight: 700; color: var(--gold); }
+
+    footer { text-align: center; padding: 28px 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.82rem; margin-top: 44px; }
+    footer a { color: var(--accent-bright); text-decoration: none; font-weight: 700; }
+    /* Active Nav Pill (matches learn.html) */
+    .nav-links a.active,
+    .nav-pills a.active,
+    nav a.active {
+      background: #f59e0b !important;
+      color: #120804 !important;
+      font-weight: 800 !important;
+      box-shadow: 0 0 14px rgba(245,158,11,0.35);
+      border-radius: 999px;
+    }
+  </style>
+  <link rel="stylesheet" href="navbar.css" />
+  <link rel="stylesheet" href="blackstroke-fx.css" />
+  <link rel="stylesheet" href="blackstroke-v5.css" />
+  <link rel="stylesheet" href="bs-v5-term.css" />
+  <link rel="stylesheet" href="bs-v5-intel.css" />
+  <link rel="stylesheet" href="bs-v5-perf.css" />
+  <link rel="stylesheet" href="bs-v5-ops.css" />
+  <link rel="stylesheet" href="bs-v5-final.css" />
+  <script src="bs-mute-boot-toasts.js"></script>
+  <script src="bs-p1-guards.js"></script>
+  <script src="bs-p2-hub.js"></script>
+  <script src="bs-p4-range.js"></script>
+</head>
+<body>
+  <canvas id="emberCanvas"></canvas>
+  <div class="wrapper">
+    <header id="siteHeader" class="topbar">
+  <a href="index.html" class="brand"><div class="brand-dot"></div>BLACK<b>STROKE</b></a>
+  <nav class="nav-pills">
+    <a href="index.html" class="active">Home</a>
+    <a href="#roster">Roster</a>
+    <a href="#campaigns">CTFs</a>
+    <a href="https://github.com/team-blackstroke" target="_blank" rel="noopener">GitHub</a>
+    <a href="learn.html">Learn</a>
+        <a href="tools.html">CTF TOOLS</a>
+      <a href="labs.html">LABS</a>
+  </nav>
+  <div class="nav-right">
+    <select id="themeSelect" class="theme-sel" title="Switch Theme">
+      <option value="crimson">Crimson</option>
+      <option value="gold">Blood Gold</option>
+      <option value="obsidian">Obsidian</option>
+      <option value="violet">Ash Violet</option>
+    </select>
+    <a href="compiler.html" class="compiler-cta">Compiler</a>
+  </div>
+</header>
+
+    <main>
+      <section class="hero-grid">
+        <div class="hero">
+          <div class="eyebrow">Karachi, Pakistan · Offensive &amp; Competitive CTF Squad</div>
+          <h1>We Break Systems.<br/>We Build <span>Tools</span>.</h1>
+          <p>Official hub of <strong>Team BLACKSTROKE</strong>. Four cybersecurity operators competing nationwide and internationally — also fielding as <strong>Cyphrion</strong>.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="compiler.html">Open Live Compiler</a>
+            <a class="btn btn-ghost" href="#roster">Meet the Roster</a>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="hc-top">
+            <div class="hc-dots"><span></span><span></span><span></span></div>
+            <span>squad_status.sh</span>
+          </div>
+          <div class="hc-body">
+            <div><span class="hc-key">$ whoami</span> → team-blackstroke</div>
+            <div><span class="hc-key">roster</span>   = <span class="hc-val">[</span></div>
+            <div>&nbsp;&nbsp;<span class="hc-val">"Ali Mohammad Rajput"</span>,</div>
+            <div>&nbsp;&nbsp;<span class="hc-val">"Muhammad Subhan"</span>,</div>
+            <div>&nbsp;&nbsp;<span class="hc-val">"Abdullah Masood"</span>,</div>
+            <div>&nbsp;&nbsp;<span class="hc-val">"Poorab Kumar Rathi"</span></div>
+            <div><span class="hc-key">]</span></div>
+            <div><span class="hc-key">base</span>     = <span class="hc-val">"Karachi, PK"</span></div>
+            <div><span class="hc-key">best_run</span> = <span class="hc-val">"5th Place (SuperComp &amp; Cyberstrix)"</span></div>
+            <div><span class="hc-key">analyzer</span> = <span class="hc-val">ONLINE · 9 Languages · Live</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="kpi-grid">
+        <div class="kpi"><div class="kpi-val">4</div><div class="kpi-label">Core Operators</div></div>
+        <div class="kpi"><div class="kpi-val">7</div><div class="kpi-label">2026 Team CTFs</div></div>
+        <div class="kpi"><div class="kpi-val">9</div><div class="kpi-label">Analyzer Languages</div></div>
+        <div class="kpi"><div class="kpi-val">LIVE</div><div class="kpi-label">No F11 Needed</div></div>
+      </section>
+
+      <h2 class="section-title" id="roster">Core Roster</h2>
+      <section class="roster-grid">
+        <div class="member">
+          <div class="avatar-ring"><img src="1.png" alt="Ali Mohammad Rajput" /></div>
+          <div class="member-rank">#1 · Founder &amp; Team Lead</div>
+          <div class="member-name">Ali Mohammad Rajput (AMRajput)</div>
+          <div class="member-role">Team direction, platform &amp; tool development</div>
+        </div>
+        <div class="member">
+          <div class="avatar-ring"><img src="2.png" alt="Muhammad Subhan" /></div>
+          <div class="member-rank">#2 · Co-Lead &amp; Operations Lead</div>
+          <div class="member-name">Muhammad Subhan</div>
+          <div class="member-role">Match coordination, strategy &amp; competitive ops</div>
+        </div>
+        <div class="member">
+          <div class="avatar-ring"><img src="3.png" alt="Abdullah Masood" /></div>
+          <div class="member-rank">#3 · Core CTF Member</div>
+          <div class="member-name">Abdullah Masood</div>
+          <div class="member-role">Challenge solving &amp; analysis</div>
+        </div>
+        <div class="member">
+          <div class="avatar-ring"><img src="4.png" alt="Poorab Kumar Rathi" /></div>
+          <div class="member-rank">#4 · CTF Member</div>
+          <div class="member-name">Poorab Kumar Rathi</div>
+          <div class="member-role">Challenge solving &amp; team support</div>
+        </div>
+      </section>
+
+      <h2 class="section-title" id="campaigns">2026 Team CTF Campaigns</h2>
+      <section class="ctf-grid">
+        <div class="ctf-card"><div class="ctf-top"><div class="ctf-name">E33-Cyberstrix CTF 2026</div><span class="ctf-tag">BLACKSTROKE</span></div><div class="ctf-meta">DHA Suffa University · Karachi</div><div class="ctf-result">5th Place</div></div>
+        <div class="ctf-card"><div class="ctf-top"><div class="ctf-name">SuperComp 2026</div><span class="ctf-tag">BLACKSTROKE</span></div><div class="ctf-meta">Bahria University Karachi Campus</div><div class="ctf-result">5th Place</div></div>
+        <div class="ctf-card"><div class="ctf-top"><div class="ctf-name">Teknofest 4.0 x AIRICE CTF</div><span class="ctf-tag">BLACKSTROKE</span></div><div class="ctf-meta">Air University Karachi Campus</div><div class="ctf-result">13th Place</div></div>
+        <div class="ctf-card"><div class="ctf-top"><div class="ctf-name">Cybersents CTF 3.0</div><span class="ctf-tag">BLACKSTROKE</span></div><div class="ctf-meta">NED University · TechFest'26</div><div class="ctf-result">26th Place</div></div>
+        <div class="ctf-card"><div class="ctf-top"><div class="ctf-name">SecLeaf Q4 CTF</div><span class="ctf-tag">Cyphrion</span></div><div class="ctf-meta">Online · Same Core Squad</div><div class="ctf-result">185th Place</div></div>
+        <div class="ctf-card"><div class="ctf-top"><div class="ctf-name">5th Digital Pakistan Cybersecurity Hackathon</div><span class="ctf-tag">Cyphrion</span></div><div class="ctf-meta">National Competition · Same Core Squad</div><div class="ctf-result">Competing Squad</div></div>
+        <div class="ctf-card"><div class="ctf-top"><div class="ctf-name">Glacier CTF 2026</div><span class="ctf-tag">BLACKSTROKE</span></div><div class="ctf-meta">International Online CTF</div><div class="ctf-result">Team Entry</div></div>
+      </section>
+    </main>
+
+    <footer>TEAM BLACKSTROKE · KARACHI, PK · <a href="mailto:team.blackstroke@gmail.com">team.blackstroke@gmail.com</a></footer>
+  </div>
+
+  <script>
+    const header = document.getElementById("siteHeader");
+    window.addEventListener("scroll", () => header.classList.toggle("scrolled", window.scrollY > 24));
+
+    const sel = document.getElementById("themeSelect");
+    const saved = localStorage.getItem("bs_theme") || "crimson";
+    document.documentElement.setAttribute("data-theme", saved);
+    sel.value = saved;
+    sel.addEventListener("change", () => { document.documentElement.setAttribute("data-theme", sel.value); localStorage.setItem("bs_theme", sel.value); });
+
+    const canvas = document.getElementById("emberCanvas"), ctx = canvas.getContext("2d");
+    let w, h, particles = [], mouse = { x: -1000, y: -1000 };
+    function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+    window.addEventListener("resize", resize);
+    window.addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+    resize();
+    for (let i = 0; i < 55; i++) particles.push({ x: Math.random()*w, y: Math.random()*h, vx: (Math.random()-0.5)*0.4, vy: -0.22-Math.random()*0.4, r: 1.2+Math.random()*2 });
+    (function draw() {
+      if (canvas) canvas.style.display="none"; return; /* disabled by v5.2 */ const s = getComputedStyle(document.documentElement);
+      ctx.clearRect(0,0,w,h);
+      for (let i=0;i<particles.length;i++) {
+        const p=particles[i]; p.x+=p.vx; p.y+=p.vy;
+        if (p.y<-10){p.y=h+10;p.x=Math.random()*w;} if (p.x<-10)p.x=w+10; if (p.x>w+10)p.x=-10;
+        const dx=p.x-mouse.x, dy=p.y-mouse.y, d=Math.hypot(dx,dy);
+        if (d<100 && d>0){p.x+=(dx/d)*1.2;p.y+=(dy/d)*1.2;}
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fillStyle=s.getPropertyValue("--particle").trim(); ctx.fill();
+        for (let j=i+1;j<particles.length;j++){
+          const p2=particles[j], d2=Math.hypot(p.x-p2.x,p.y-p2.y);
+          if (d2<95){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p2.x,p2.y);ctx.strokeStyle=s.getPropertyValue("--line").trim();ctx.lineWidth=0.7;ctx.stroke();}
+        }
+      }
+      requestAnimationFrame(draw);
+    })();
+  </script>
+    <script>
+    (function syncActiveNav() {
+      function update() {
+        const h = (location.hash || "").toLowerCase();
+        const links = Array.from(document.querySelectorAll('a[href]')).filter(a =>
+          ["Home", "Roster", "CTFs"].includes(a.textContent.trim())
+        );
+        links.forEach(a => a.classList.remove("active"));
+        if (h.includes("roster")) {
+          links.find(a => a.textContent.trim() === "Roster")?.classList.add("active");
+        } else if (h.includes("ctf") || h.includes("campaign")) {
+          links.find(a => a.textContent.trim() === "CTFs")?.classList.add("active");
+        } else {
+          links.find(a => a.textContent.trim() === "Home")?.classList.add("active");
+        }
+      }
+      window.addEventListener("hashchange", update);
+      window.addEventListener("DOMContentLoaded", update);
+      document.addEventListener("click", (e) => {
+        if (e.target.closest('a[href*="#"]')) setTimeout(update, 30);
+      });
+      update();
+    })();
+  </script>
+  <script src="theme.js"></script>
+  <script src="blackstroke-fx.js"></script>
+  <script src="bs-v5-fx.js"></script>
+  <script src="bs-v5-term.js"></script>
+  <script src="bs-v5-intel.js"></script>
+  <script src="bs-v5-ops.js"></script>
+  <script src="bs-v5-final.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+

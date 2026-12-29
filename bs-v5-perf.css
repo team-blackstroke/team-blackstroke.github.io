@@ -1,0 +1,80 @@
+/* ==========================================================================
+   BLACK STROKE v5.2 — 60 FPS TURBO COMPOSITOR PATCH (v3)
+   Terminal commands: perf on | perf ultra | perf max | perf off
+   ========================================================================== */
+html.bs-perf-turbo,
+html.bs-perf-turbo body {
+  background-attachment: scroll !important;
+}
+
+html.bs-perf-turbo *,
+html.bs-perf-turbo *::before,
+html.bs-perf-turbo *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-attachment: scroll !important;
+}
+
+/* Strip costly drop-shadow & animated filter passes; preserve img grading & glitch bursts */
+html.bs-perf-turbo:not(.bs-v5-glitch) *:not(img),
+html.bs-perf-turbo:not(.bs-v5-glitch) *::before,
+html.bs-perf-turbo:not(.bs-v5-glitch) *::after {
+  filter: none !important;
+}
+
+/* Zero-cost idle overlays & legacy duplicate canvas */
+html.bs-perf-turbo #bs-v5-emp-flash {
+  mix-blend-mode: normal !important;
+}
+html.bs-perf-turbo #bs-v5-emp-flash:not(.is-fire) {
+  display: none !important;
+}
+html.bs-perf-turbo #emberCanvas {
+  display: none !important;
+}
+
+/* Promote active canvas & drop extra full-screen alpha composite on index */
+html.bs-perf-turbo #bs-v5-canvas {
+  transform: translateZ(0);
+  will-change: transform;
+}
+html.bs-perf-turbo body.bs-page-index #bs-v5-canvas {
+  opacity: 1 !important;
+}
+
+/* Contain heavy card repaints */
+html.bs-perf-turbo .bs-v4-card,
+html.bs-perf-turbo .bs-v4-ctf,
+html.bs-perf-turbo .bs-v4-roster,
+html.bs-perf-turbo #bs-v5-analytics,
+html.bs-perf-turbo .bs-v5-mod-box {
+  contain: layout style;
+}
+
+/* Solid dark surfaces replace live blur readability */
+html.bs-perf-turbo #bs-v5-hud-badge,
+html.bs-perf-turbo #bs-v5-term,
+html.bs-perf-turbo .bs-v5-toast {
+  background-color: rgba(10, 8, 15, 0.94) !important;
+}
+
+/* 'perf ultra': strip shadows & non-essential fixed HUD overlays for A/B test */
+html.bs-perf-ultra #bs-v5-corners,
+html.bs-perf-ultra #bs-v4-cursor,
+html.bs-perf-ultra #bs-v5-emp-flash {
+  display: none !important;
+}
+html.bs-perf-ultra *,
+html.bs-perf-ultra *::before,
+html.bs-perf-ultra *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* 'perf max': freeze every CSS animation & transition */
+html.bs-perf-max *,
+html.bs-perf-max *::before,
+html.bs-perf-max *::after {
+  animation: none !important;
+  transition: none !important;
+}

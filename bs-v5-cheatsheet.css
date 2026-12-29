@@ -1,0 +1,215 @@
+/* BLACK STROKE v5 — CTF CHEATSHEET (zero backdrop-filter, zero @keyframes) */
+.bs-cs-vars-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  background: rgba(12, 9, 19, 0.96);
+  border: 1px solid rgba(var(--bs-rgb-2, 245, 197, 66), 0.28);
+  border-radius: 4px;
+}
+
+.bs-cs-vars-hdr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bs-cs-vars-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.bs-cs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bs-cs-field label {
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.52);
+}
+
+.bs-cs-vinput {
+  width: 100%;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 9px;
+  background: rgba(0, 0, 0, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 3px;
+  color: #f4f4f5;
+  font-family: inherit;
+  font-size: 0.70rem;
+  outline: none;
+}
+
+.bs-cs-vinput:focus {
+  border-color: var(--bs-accent-2, #f5c542);
+}
+
+.bs-cs-vinput.has-val {
+  border-color: rgba(74, 222, 128, 0.55);
+  color: #86efac;
+}
+
+.bs-cs-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  background: rgba(12, 9, 19, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+}
+
+.bs-cs-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.bs-cs-search-row .bs-ar-search {
+  flex: 1 1 260px;
+}
+
+.bs-cs-meta {
+  font-size: 0.62rem;
+  color: rgba(255, 255, 255, 0.52);
+  white-space: nowrap;
+}
+
+.bs-cs-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.bs-cs-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 11px 12px;
+  background: rgba(12, 9, 19, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 3px solid rgba(var(--bs-rgb-2, 245, 197, 66), 0.55);
+  border-radius: 4px;
+}
+
+.bs-cs-card:hover {
+  border-color: rgba(var(--bs-rgb-2, 245, 197, 66), 0.36);
+  border-left-color: var(--bs-accent-2, #f5c542);
+}
+
+.bs-cs-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bs-cs-card-title {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #f4f4f5;
+  line-height: 1.3;
+}
+
+.bs-cs-card-cat {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 0.54rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--bs-accent-2, #f5c542);
+  opacity: 0.85;
+}
+
+.bs-cs-copy {
+  appearance: none;
+  flex: 0 0 auto;
+  height: 26px;
+  padding: 0 11px;
+  border: 1px solid rgba(var(--bs-rgb-2, 245, 197, 66), 0.45);
+  border-radius: 3px;
+  background: rgba(var(--bs-rgb-2, 245, 197, 66), 0.12);
+  color: var(--bs-accent-2, #f5c542);
+  font-family: inherit;
+  font-size: 0.60rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bs-cs-copy:hover {
+  background: rgba(var(--bs-rgb-2, 245, 197, 66), 0.24);
+  color: #ffffff;
+}
+
+.bs-cs-copy.is-copied {
+  border-color: #4ade80;
+  background: rgba(34, 197, 94, 0.20);
+  color: #4ade80;
+}
+
+.bs-cs-code {
+  display: block;
+  margin: 0;
+  padding: 9px 10px;
+  background: rgba(0, 0, 0, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 3px;
+  color: #e4e4e7;
+  font-family: inherit;
+  font-size: 0.69rem;
+  line-height: 1.45;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.bs-cs-var {
+  color: var(--bs-accent-2, #f5c542);
+  font-weight: 700;
+}
+
+.bs-cs-var.is-set {
+  color: #4ade80;
+  font-weight: 800;
+}
+
+.bs-cs-note {
+  margin: 0;
+  font-size: 0.63rem;
+  line-height: 1.38;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+.bs-cs-empty {
+  grid-column: 1 / -1;
+  padding: 18px;
+  text-align: center;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.50);
+  background: rgba(12, 9, 19, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 4px;
+}
+
+@media (max-width: 900px) {
+  .bs-cs-vars-grid { grid-template-columns: repeat(2, 1fr); }
+  .bs-cs-list { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 520px) {
+  .bs-cs-vars-grid { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="bs-v5-perf.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learn Hub — BLACK STROKE</title>
+  <style>
+    :root {
+      --bg: #080405;
+      --surface: #12080c;
+      --surface-2: #180b10;
+      --border: rgba(245, 158, 11, 0.22);
+      --border-hot: rgba(245, 158, 11, 0.65);
+      --text: #f5f0e8;
+      --muted: #a6998a;
+      --gold: #f59e0b;
+      --gold-bright: #fbbf24;
+      --accent: #e11d48;
+    }
+    :root[data-theme="crimson"] {
+      --bg: #080406; --surface: #13070b; --surface-2: #1c0a10;
+      --border: rgba(225, 29, 72, 0.28); --border-hot: rgba(225, 29, 72, 0.72);
+      --gold: #e11d48; --gold-bright: #f43f5e; --accent: #fb7185;
+    }
+    :root[data-theme="gold"] {
+      --bg: #080405; --surface: #12080c; --surface-2: #180b10;
+      --border: rgba(245, 158, 11, 0.22); --border-hot: rgba(245, 158, 11, 0.65);
+      --gold: #f59e0b; --gold-bright: #fbbf24; --accent: #e11d48;
+    }
+    :root[data-theme="cyan"] {
+      --bg: #04080b; --surface: #071218; --surface-2: #0a1a22;
+      --border: rgba(6, 182, 212, 0.28); --border-hot: rgba(6, 182, 212, 0.72);
+      --gold: #06b6d4; --gold-bright: #22d3ee; --accent: #38bdf8;
+    }
+    :root[data-theme="emerald"] {
+      --bg: #040906; --surface: #07140d; --surface-2: #0b1e14;
+      --border: rgba(16, 185, 129, 0.28); --border-hot: rgba(16, 185, 129, 0.72);
+      --gold: #10b981; --gold-bright: #34d399; --accent: #22c55e;
+    }
+    :root[data-theme="amber"] {
+      --bg: #090603; --surface: #140d06; --surface-2: #1d1309;
+      --border: rgba(217, 119, 6, 0.28); --border-hot: rgba(217, 119, 6, 0.72);
+      --gold: #d97706; --gold-bright: #f59e0b; --accent: #fbbf24;
+    }
+    .theme-sel {
+      background: rgba(0, 0, 0, 0.45); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 0.74rem; font-weight: 700;
+      outline: none; cursor: pointer;
+    }
+    .theme-sel:hover { border-color: var(--gold); }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+    /* Matching Top Navbar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      margin: 14px 18px 10px; padding: 10px 18px;
+      background: rgba(10, 5, 7, 0.88); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; text-decoration: none;
+      color: var(--text); font-weight: 900; letter-spacing: 0.08em; font-size: 0.98rem;
+    }
+    .brand-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+    }
+    .brand span { color: var(--gold); }
+    .nav-pills {
+      display: flex; align-items: center; gap: 6px; padding: 4px;
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 10px;
+    }
+    .nav-pills a {
+      text-decoration: none; color: var(--muted); font-size: 0.78rem; font-weight: 700;
+      padding: 6px 14px; border-radius: 8px; transition: 0.18s;
+    }
+    .nav-pills a:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+    .nav-pills a.active {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .compiler-cta {
+      text-decoration: none; padding: 7px 14px; border-radius: 9px;
+      background: var(--gold); color: #fff; font-weight: 900;
+      font-size: 0.74rem; letter-spacing: 0.08em;
+      box-shadow: 0 0 18px rgba(245,158,11,0.28);
+    }
+    .compiler-cta:hover { background: var(--gold-bright); }
+
+    /* Track Header */
+    .hub-header {
+      margin: 0 18px 12px; padding: 14px 18px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .hub-title h1 { margin: 0; font-size: 1.05rem; letter-spacing: 0.06em; color: var(--gold); }
+    .hub-title p { margin: 3px 0 0; font-size: 0.76rem; color: var(--muted); }
+    .track-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+    .track-pill {
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0a0406; color: var(--muted); font-size: 0.73rem; font-weight: 700; cursor: pointer;
+    }
+    .track-pill.active {
+      color: var(--gold); border-color: var(--border-hot); background: rgba(245,158,11,0.12);
+    }
+    .track-pill.soon { opacity: 0.5; cursor: not-allowed; }
+
+    /* Reader Layout */
+    .reader-shell {
+      flex: 1; margin: 0 18px 18px; display: grid; grid-template-columns: 260px 1fr;
+      gap: 14px; min-height: 0;
+    }
+    .sidebar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; display: flex; flex-direction: column; gap: 6px;
+      max-height: calc(100vh - 205px); overflow-y: auto;
+    }
+    .sidebar-label {
+      font-size: 0.66rem; font-weight: 800; letter-spacing: 0.1em; color: var(--muted);
+      text-transform: uppercase; padding: 2px 6px 6px; border-bottom: 1px solid var(--border); margin-bottom: 4px;
+    }
+    .ch-btn {
+      display: flex; align-items: center; justify-content: space-between; width: 100%;
+      text-align: left; padding: 9px 10px; border-radius: 8px;
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      font-size: 0.78rem; cursor: pointer; transition: 0.15s;
+    }
+    .ch-btn:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+    .ch-btn.active {
+      background: rgba(245,158,11,0.14); border-color: var(--border-hot);
+      color: var(--gold); font-weight: 700;
+    }
+    .ch-num {
+      font-size: 0.65rem; opacity: 0.7; font-family: "JetBrains Mono", monospace;
+    }
+
+    /* PDF Paper Viewer */
+    .viewer-panel {
+      background: #1b1718; border: 1px solid var(--border); border-radius: 12px;
+      display: flex; flex-direction: column; overflow: hidden;
+      max-height: calc(100vh - 205px);
+    }
+    .viewer-toolbar {
+      display: flex; align-items: center; justify-content: space-between; padding: 9px 14px;
+      background: #0d0609; border-bottom: 1px solid var(--border); font-size: 0.74rem;
+    }
+    .viewer-actions { display: flex; gap: 8px; }
+    .btn-sm {
+      padding: 5px 11px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 0.71rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-sm:hover { border-color: var(--gold); color: var(--gold); }
+    .viewer-scroll {
+      flex: 1; overflow-y: auto; padding: 26px 20px; display: flex; justify-content: center;
+    }
+    .pdf-page {
+      width: 100%; max-width: 720px; min-height: 100%; height: fit-content;
+      background: #fdfdfc; color: #18181b; padding: 38px 42px;
+      border-radius: 5px; box-shadow: 0 18px 48px rgba(0,0,0,0.55);
+      font-family: Georgia, "Times New Roman", serif; line-height: 1.7;
+    }
+    .pdf-meta {
+      display: flex; justify-content: space-between; font-family: system-ui, sans-serif;
+      font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: #71717a; border-bottom: 1px solid #e4e4e7; padding-bottom: 8px; margin-bottom: 20px;
+    }
+    .pdf-page h2 { margin: 0 0 12px; font-size: 1.65rem; color: #09090b; font-family: system-ui, sans-serif; }
+    .pdf-page h3 { margin: 20px 0 6px; font-size: 1.02rem; color: #9f1239; font-family: system-ui, sans-serif; }
+    .pdf-page p { margin: 0 0 11px; font-size: 0.96rem; }
+    .pdf-page ul { margin: 6px 0 14px; padding-left: 20px; font-size: 0.94rem; }
+    .pdf-page li { margin-bottom: 5px; }
+    .pdf-box {
+      background: #f4f4f5; border-left: 4px solid #d97706; padding: 11px 14px;
+      margin: 14px 0; border-radius: 0 6px 6px 0; font-family: system-ui, sans-serif; font-size: 0.87rem;
+    }
+    .pdf-diagram {
+      background: #141112; color: #fde68a; padding: 13px 16px; border-radius: 7px;
+      font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.8rem;
+      white-space: pre; overflow-x: auto; margin: 14px 0;
+    }
+    .pdf-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 28px; padding-top: 14px; border-top: 1px solid #e4e4e7;
+      font-family: system-ui, sans-serif;
+    }
+    .pdf-nav-btn {
+      padding: 7px 14px; border-radius: 7px; border: 1px solid #d4d4d8;
+      background: #fff; color: #18181b; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+    .pdf-nav-btn:hover:not(:disabled) { background: #18181b; color: #fff; }
+    .pdf-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    @media (max-width: 820px) {
+      .reader-shell { grid-template-columns: 1fr; }
+      .sidebar, .viewer-panel { max-height: none; }
+      .pdf-page { padding: 22px 20px; }
+      .topbar { flex-wrap: wrap; }
+    }
+  </style>
+  <link rel="stylesheet" href="navbar.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0608' stroke='%23e11d48' stroke-width='4'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='28' fill='%23ff2e5b'%3EBS%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="blackstroke-fx.css" />
+  <link rel="stylesheet" href="blackstroke-v5.css" />
+  <link rel="stylesheet" href="bs-v5-term.css" />
+  <link rel="stylesheet" href="bs-v5-intel.css" />
+  <link rel="stylesheet" href="bs-v5-perf.css" />
+  <link rel="stylesheet" href="bs-v5-ops.css" />
+  <link rel="stylesheet" href="bs-v5-final.css" />
+  <script src="bs-mute-boot-toasts.js"></script>
+  <script src="bs-p1-guards.js"></script>
+  <script src="bs-p2-hub.js"></script>
+  <script src="bs-p4-range.js"></script>
+</head>
+<body>
+  <header id="siteHeader" class="topbar">
+  <a href="index.html" class="brand"><div class="brand-dot"></div>BLACK<b>STROKE</b></a>
+  <nav class="nav-pills">
+    <a href="index.html">Home</a>
+    <a href="index.html#roster">Roster</a>
+    <a href="index.html#campaigns">CTFs</a>
+    <a href="https://github.com/team-blackstroke" target="_blank" rel="noopener">GitHub</a>
+    <a href="learn.html" class="active">Learn</a>
+        <a href="tools.html" class="">CTF TOOLS</a>
+      <a href="labs.html">LABS</a>
+  </nav>
+  <div class="nav-right">
+    <select id="themeSelect" class="theme-sel" title="Switch Theme">
+      <option value="crimson">Crimson</option>
+      <option value="gold">Blood Gold</option>
+      <option value="obsidian">Obsidian</option>
+      <option value="violet">Ash Violet</option>
+    </select>
+    <a href="compiler.html" class="compiler-cta">Compiler</a>
+  </div>
+</header>
+
+  <section class="hub-header">
+    <div class="hub-title">
+      <h1>BLACK STROKE LEARNING HUB</h1>
+      <p>Zero-prerequisite visual handbooks in a clean PDF-style reader — no OOP or PF required.</p>
+    </div>
+    <div class="track-bar">
+      <button class="track-pill active" type="button">DSA Handbook</button>
+      <button class="track-pill soon" type="button" title="Coming next">Python (Soon)</button>
+      <button class="track-pill soon" type="button" title="Coming next">Linux (Soon)</button>
+      <button class="track-pill soon" type="button" title="Coming next">Networks (Soon)</button>
+    </div>
+  </section>
+
+  <main class="reader-shell">
+    <aside class="sidebar">
+      <div class="sidebar-label">DSA Chapters (10)</div>
+      <div id="chList"></div>
+    </aside>
+
+    <section class="viewer-panel">
+      <div class="viewer-toolbar">
+        <span id="viewerTitle" style="color:var(--gold);font-weight:700;">Chapter 1</span>
+        <div class="viewer-actions">
+          <button class="btn-sm" type="button" onclick="printChapter()">Print / Save PDF</button>
+          <a class="btn-sm" href="compiler.html" style="text-decoration:none;">Practice in Compiler →</a>
+        </div>
+      </div>
+      <div class="viewer-scroll">
+        <article id="pdfPage" class="pdf-page"></article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const dsaChapters = [
+      {
+        title: "What Is DSA?", tag: "Chapter 1 of 10",
+        body: `
+          <p>You do <b>not</b> need C++, Python, OOP, or any prior coding background to learn Data Structures and Algorithms.</p>
+          <p><b>Data Structure</b> = how you organize stuff.<br><b>Algorithm</b> = the step-by-step recipe to find, sort, or change that stuff.</p>
+          <div class="pdf-box"><b>Real-life example:</b> A messy pile of clothes takes forever to search. A wardrobe with labeled shelves is a <b>Data Structure</b>. Checking the "Shirts" shelf first is an <b>Algorithm</b>.</div>
+          <h3>The Two Questions We Always Ask</h3>
+          <ul>
+            <li><b>Time:</b> How fast does it finish as the data grows?</li>
+            <li><b>Space:</b> How much extra room (memory) does it need?</li>
+          </ul>`
+      },
+      {
+        title: "Arrays (Row of Boxes)", tag: "Chapter 2 of 10",
+        body: `
+          <p>An <b>Array</b> is a straight row of numbered boxes sitting side by side.</p>
+          <div class="pdf-diagram">Index:   [ 0 ]   [ 1 ]   [ 2 ]   [ 3 ]
+Value:   [ 10 ]  [ 25 ]  [ 40 ]  [ 99 ]</div>
+          <ul>
+            <li>Counting always starts at <b>0</b>, not 1.</li>
+            <li>Jumping straight to box #2 is instant: <b>O(1)</b>.</li>
+            <li>Inserting in the middle forces everything to shift right: <b>O(n)</b>.</li>
+          </ul>
+          <div class="pdf-box"><b>Think of:</b> Reserved seats in a cinema row. You know seat 3's exact spot instantly.</div>`
+      },
+      {
+        title: "Linked Lists (Treasure Hunt)", tag: "Chapter 3 of 10",
+        body: `
+          <p>Each box in a <b>Linked List</b> holds a value <b>plus a clue</b> pointing to the next box.</p>
+          <div class="pdf-diagram">[ 10 | → ] ---> [ 25 | → ] ---> [ 40 | NULL ]</div>
+          <ul>
+            <li>You can snap a new box onto the front without shifting anything.</li>
+            <li>To reach box #4, you must walk from box #1, #2, and #3 first.</li>
+          </ul>
+          <div class="pdf-box"><b>Think of:</b> A train where each car only knows the car directly behind it.</div>`
+      },
+      {
+        title: "Stacks (Plate Pile)", tag: "Chapter 4 of 10",
+        body: `
+          <p>A <b>Stack</b> follows one strict rule: <b>LIFO</b> — Last In, First Out.</p>
+          <div class="pdf-diagram">   TOP → [ Plate 3 ]  ← push / pop here
+         [ Plate 2 ]
+         [ Plate 1 ]</div>
+          <ul>
+            <li><b>Push:</b> Put a new item on top.</li>
+            <li><b>Pop:</b> Remove the top item.</li>
+          </ul>
+          <div class="pdf-box"><b>Real-life uses:</b> Browser Back button, Ctrl+Z Undo, and function call tracking.</div>`
+      },
+      {
+        title: "Queues (Ticket Line)", tag: "Chapter 5 of 10",
+        body: `
+          <p>A <b>Queue</b> is fair: <b>FIFO</b> — First In, First Out.</p>
+          <div class="pdf-diagram">OUT ← [ Person 1 ] [ Person 2 ] [ Person 3 ] ← IN</div>
+          <ul>
+            <li><b>Enqueue:</b> Join at the back of the line.</li>
+            <li><b>Dequeue:</b> Leave from the front of the line.</li>
+          </ul>
+          <div class="pdf-box"><b>Real-life uses:</b> Printer jobs, support tickets, and delivery queues.</div>`
+      },
+      {
+        title: "Hash Tables (Locker Map)", tag: "Chapter 6 of 10",
+        body: `
+          <p>A <b>Hash Table</b> turns a label straight into a bucket number so you skip scanning everything.</p>
+          <div class="pdf-diagram">"Ali"  → hash() → Bucket [1] → 95
+"Sara" → hash() → Bucket [4] → 88</div>
+          <ul>
+            <li>Average lookup, insert, and delete are instant: <b>O(1)</b>.</li>
+            <li>When two keys land in the same bucket, that is a <b>collision</b>.</li>
+          </ul>`
+      },
+      {
+        title: "Trees & BST (Family Tree)", tag: "Chapter 7 of 10",
+        body: `
+          <p>A <b>Tree</b> branches downward from a single top node called the <b>root</b>. A <b>Binary Search Tree (BST)</b> adds a sorting rule:</p>
+          <div class="pdf-diagram">        [ 20 ]   ← Root
+       /      \\
+   [ 10 ]    [ 30 ]
+  (smaller)  (bigger)</div>
+          <ul>
+            <li>Everything on the <b>left</b> is smaller than the parent.</li>
+            <li>Everything on the <b>right</b> is larger than the parent.</li>
+            <li>Each comparison cuts the remaining search in half.</li>
+          </ul>`
+      },
+      {
+        title: "Heaps (Priority Line)", tag: "Chapter 8 of 10",
+        body: `
+          <p>A <b>Heap</b> is a complete binary tree that keeps the biggest (or smallest) value right on top.</p>
+          <div class="pdf-diagram">Max-Heap: Parent >= Children   (biggest on top)
+Min-Heap: Parent <= Children   (smallest on top)</div>
+          <ul>
+            <li>Stored cleanly inside a normal array.</li>
+            <li>For node at index <code>i</code>: left child is at <b>2i + 1</b>, right child is at <b>2i + 2</b>.</li>
+          </ul>
+          <div class="pdf-box"><b>Think of:</b> A hospital ER—the most urgent patient goes first.</div>`
+      },
+      {
+        title: "Tries & Graphs (Words & Maps)", tag: "Chapter 9 of 10",
+        body: `
+          <p>A <b>Trie</b> stores words letter by letter so autocomplete is instant.</p>
+          <div class="pdf-diagram">root → c → t → f (end)</div>
+          <p>A <b>Graph</b> is dots (<b>vertices</b>) connected by lines (<b>edges</b>)—great for maps, social networks, and computer networks.</p>
+          <ul>
+            <li><b>BFS:</b> Explores ring by ring (like ripples in water).</li>
+            <li><b>DFS:</b> Goes as deep down one path as possible before backtracking.</li>
+          </ul>`
+      },
+      {
+        title: "Big-O Cheat Sheet", tag: "Chapter 10 of 10",
+        body: `
+          <p><b>Big-O</b> simply measures how fast work grows as the input (<code>n</code>) gets bigger.</p>
+          <ul>
+            <li><b>O(1) Constant:</b> Same speed no matter how big <code>n</code> is.</li>
+            <li><b>O(log n) Logarithmic:</b> Cuts the problem in half each step.</li>
+            <li><b>O(n) Linear:</b> Checks every item once.</li>
+            <li><b>O(n log n):</b> Fast sorting (Merge Sort / Quick Sort average).</li>
+            <li><b>O(n²) Quadratic:</b> Loop inside a loop — slows down quickly on huge data.</li>
+          </ul>
+          <div class="pdf-box"><b>Tip:</b> Click <b>Print / Save PDF</b> above to export any chapter as a standalone PDF file.</div>`
+      }
+    ];
+
+    let activeIdx = 0;
+    function renderSidebar() {
+      document.getElementById("chList").innerHTML = dsaChapters.map((ch, i) =>
+        `<button class="ch-btn ${i === activeIdx ? 'active' : ''}" type="button" onclick="openCh(${i})">
+          <span>${ch.title}</span><span class="ch-num">${String(i+1).padStart(2,'0')}</span>
+        </button>`
+      ).join("");
+    }
+    function openCh(i) {
+      activeIdx = i;
+      const ch = dsaChapters[i];
+      document.getElementById("viewerTitle").textContent = ch.tag + " — " + ch.title;
+      document.getElementById("pdfPage").innerHTML = `
+        <div class="pdf-meta"><span>BlackStroke DSA Handbook</span><span>${ch.tag}</span></div>
+        <h2>${ch.title}</h2>
+        ${ch.body}
+        <div class="pdf-nav">
+          <button class="pdf-nav-btn" type="button" onclick="openCh(${i-1})" ${i===0?'disabled':''}>← Previous</button>
+          <span style="font-size:0.75rem;color:#71717a;">Page ${i+1} / ${dsaChapters.length}</span>
+          <button class="pdf-nav-btn" type="button" onclick="openCh(${i+1})" ${i===dsaChapters.length-1?'disabled':''}>Next →</button>
+        </div>`;
+      renderSidebar();
+    }
+    function printChapter() {
+      const ch = dsaChapters[activeIdx];
+      const w = window.open("", "_blank");
+      if (!w) return;
+      w.document.write(`<html><head><title>${ch.title}</title><style>body{font-family:Georgia,serif;max-width:700px;margin:30px auto;line-height:1.65;color:#111;}pre,.pdf-diagram{background:#f4f4f5;padding:12px;border-radius:6px;font-family:monospace;}.pdf-box{border-left:4px solid #d97706;background:#fafafa;padding:10px 14px;margin:12px 0;}</style></head><body><h2>${ch.title}</h2>${ch.body}</body></html>`);
+      w.document.close();
+      w.print();
+    }
+    function detectSavedTheme() {
+      const vals = [
+        localStorage.getItem("bs_theme"),
+        localStorage.getItem("theme"),
+        localStorage.getItem("blackstroke_theme")
+      ].filter(Boolean).map(v => v.toLowerCase());
+      const v = vals[0] || "crimson";
+      if (v.includes("crimson") || v.includes("red")) return "crimson";
+      if (v.includes("cyan")) return "cyan";
+      if (v.includes("emerald") || v.includes("matrix") || v.includes("green")) return "emerald";
+      if (v.includes("amber")) return "amber";
+      return "gold";
+    }
+    function applyLearnTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem("bs_theme", t);
+      const sel = document.getElementById("learnThemeSel");
+      if (sel && sel.value !== t) sel.value = t;
+    }
+    applyLearnTheme(detectSavedTheme());
+    openCh(0);
+  </script>
+  <script src="theme.js"></script>
+  <script src="linux-handbook.js"></script>
+  <script src="learn-features.js"></script>
+  <script src="blackstroke-fx.js"></script>
+  <script src="bs-v5-fx.js"></script>
+  <script src="bs-v5-term.js"></script>
+  <script src="bs-v5-intel.js"></script>
+  <script src="bs-v5-ops.js"></script>
+  <script src="bs-v5-final.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlackStroke // CTF Auto-Decoder (15 Layers)</title>
+  <link rel="stylesheet" href="navbar.css" />
+  <link rel="stylesheet" href="blackstroke-fx.css" />
+  <link rel="stylesheet" href="blackstroke-v5.css" />
+  <link rel="stylesheet" href="bs-v5-term.css" />
+  <link rel="stylesheet" href="bs-v5-ops.css" />
+  <link rel="stylesheet" href="bs-v5-final.css" />
+  <link rel="stylesheet" href="bs-v5-perf.css" />
+  <link rel="stylesheet" href="bs-v5-tools.css" />
+  <link rel="stylesheet" href="bs-v5-arsenal.css" />
+  <link rel="stylesheet" href="bs-v5-cheatsheet.css" />
+  <link rel="stylesheet" href="bs-v5-arsenal-ext2.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c0913'/%3E%3Crect x='3' y='3' width='58' height='58' rx='12' fill='none' stroke='%23e11d48' stroke-width='4'/%3E%3Ccircle cx='18' cy='18' r='5' fill='%23e11d48'/%3E%3Cpath d='M16 32 L28 41 L16 50' fill='none' stroke='%23f4f4f5' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='33' y1='50' x2='49' y2='50' stroke='%234ade80' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <script src="bs-mute-boot-toasts.js"></script>
+  <script src="bs-p1-guards.js"></script>
+  <script src="bs-p2-hub.js"></script>
+  <script src="bs-p4-range.js"></script>
+</head>
+<body class="bs-tools-page">
+<header data-bs-nav="1" id="siteHeader" class="topbar">
+  <a href="index.html" class="brand"><div class="brand-dot"></div>BLACK<b>STROKE</b></a>
+  <nav class="nav-pills">
+    <a href="index.html" class="">Home</a>
+    <a href="#roster">Roster</a>
+    <a href="#campaigns">CTFs</a>
+    <a href="https://github.com/team-blackstroke" target="_blank" rel="noopener">GitHub</a>
+    <a href="learn.html">Learn</a>
+        <a href="tools.html" class="active">CTF TOOLS</a>
+      <a href="labs.html">LABS</a>
+  </nav>
+  <div class="nav-right">
+    <select id="themeSelect" class="theme-sel" title="Switch Theme">
+      <option value="crimson">Crimson</option>
+      <option value="gold">Blood Gold</option>
+      <option value="obsidian">Obsidian</option>
+      <option value="violet">Ash Violet</option>
+    </select>
+    <a href="compiler.html" class="compiler-cta">Compiler</a>
+  </div>
+</header>
+  <main class="bs-tools-wrap">
+    <section class="bs-tools-hero">
+      <div>
+        <h1 class="bs-tools-title">CTF AUTO-DECODER // 15-LAYER PINPOINT</h1>
+        <p class="bs-tools-sub">Strict offline beam-search engine &middot; max 15 layers &middot; zero false positives &middot; Base64/32/58, Hex, Binary, Octal, Decimal, URL, HTML, Morse, ROT13/47, Atbash, Reverse.</p>
+      </div>
+      <div class="bs-t-spec">MAX 15 &middot; 5s CAP</div>
+    </section>
+
+    <section class="bs-t-card">
+      <div class="bs-t-label">ENCODED PAYLOAD INPUT</div>
+      <textarea id="bs-t-input" class="bs-t-textarea" placeholder="Paste any multi-layer encoded CTF string here (up to 15 layers)..."></textarea>
+      <div class="bs-t-controls">
+        <button type="button" class="bs-t-btn is-go" id="bs-t-decode">AUTO-DECODE</button>
+        <button type="button" class="bs-t-btn" id="bs-t-clear">CLEAR</button>
+        <label class="bs-t-opt-inline">
+          MAX LAYERS:
+          <select id="bs-t-depth" class="bs-t-select" style="width:74px;padding:4px 6px;">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="15" selected>15</option>
+          </select>
+        </label>
+        <label class="bs-t-opt-inline">
+          <input type="checkbox" id="bs-t-rot" checked /> Allow ROT / Reverse / Atbash
+        </label>
+      </div>
+      <div class="bs-t-controls">
+        <span class="bs-t-label">PROOF TEST:</span>
+        <button type="button" class="bs-t-btn is-primary" data-demo-layers="5">TEST 5 LAYERS</button>
+        <button type="button" class="bs-t-btn is-primary" data-demo-layers="10">TEST 10 LAYERS</button>
+        <button type="button" class="bs-t-btn is-primary" data-demo-layers="15">TEST 15 LAYERS</button>
+      </div>
+    </section>
+
+    <section class="bs-t-card" id="bs-t-res-card">
+      <div class="bs-t-stats">
+        <div class="bs-t-stat"><span>STATUS</span><strong id="bs-t-st-status">IDLE</strong></div>
+        <div class="bs-t-stat"><span>DEPTH</span><strong id="bs-t-st-depth">0 layers</strong></div>
+        <div class="bs-t-stat"><span>STATES EXPLORED</span><strong id="bs-t-st-nodes">0</strong></div>
+        <div class="bs-t-stat"><span>TIME</span><strong id="bs-t-st-ms">0 ms</strong></div>
+      </div>
+      <div class="bs-t-label">RESULT / FLAG</div>
+      <div id="bs-t-flag-out" class="bs-t-flag-out is-none">Paste an encoded string and click AUTO-DECODE.</div>
+      <div class="bs-t-controls">
+        <button type="button" class="bs-t-btn" id="bs-t-copy">COPY RESULT</button>
+      </div>
+    </section>
+
+    <section class="bs-t-card">
+      <div class="bs-t-label">EXACT DECODE TRACE</div>
+      <div id="bs-t-chain" class="bs-t-chain"></div>
+    </section>
+  </main>
+
+  <script src="theme.js"></script>
+  <script src="bs-v5-fx.js"></script>
+  <script src="bs-v5-term.js"></script>
+  <script src="bs-v5-ops.js"></script>
+  <script src="bs-v5-final.js"></script>
+  <script src="bs-v5-perf.js"></script>
+  <script src="bs-v5-tools.js"></script>
+  <script src="bs-v5-arsenal-ext1.js"></script>
+  <script src="bs-v5-arsenal-ext2.js"></script>
+  <script src="bs-v5-arsenal.js"></script>
+  <script src="bs-v5-cheatsheet.js"></script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+/* === BLACK STROKE SHARED NAVBAR (Used by index.html, compiler.html, learn.html) === */
+header.topbar,
+.topbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  margin: 14px 18px 12px !important;
+  padding: 10px 18px !important;
+  min-height: 58px !important;
+  background: rgba(10, 5, 7, 0.9) !important;
+  backdrop-filter: blur(12px) !important;
+  border: 1px solid var(--border, rgba(225, 29, 72, 0.28)) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+}
+
+.topbar .brand,
+header .brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  text-decoration: none !important;
+  color: var(--text, #f5f0e8) !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.08em !important;
+  font-size: 0.98rem !important;
+  white-space: nowrap !important;
+}
+
+.topbar .brand-dot,
+header .brand-dot {
+  width: 9px !important;
+  height: 9px !important;
+  border-radius: 50% !important;
+  background: var(--gold, var(--accent, #e11d48)) !important;
+  box-shadow: 0 0 12px var(--gold, var(--accent, #e11d48)) !important;
+}
+
+.topbar nav,
+.topbar .nav-pills,
+header nav,
+header .nav-links {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 4px !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid var(--border, rgba(225, 29, 72, 0.28)) !important;
+  border-radius: 10px !important;
+}
+
+.topbar nav a,
+.topbar .nav-pills a,
+header nav a,
+header .nav-links a {
+  text-decoration: none !important;
+  color: var(--muted, #a6998a) !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  padding: 6px 14px !important;
+  border-radius: 8px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transition: 0.16s ease !important;
+  white-space: nowrap !important;
+}
+
+.topbar nav a:hover,
+.topbar .nav-pills a:hover,
+header nav a:hover,
+header .nav-links a:hover {
+  color: var(--text, #f5f0e8) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.topbar nav a.active,
+.topbar .nav-pills a.active,
+header nav a.active,
+header .nav-links a.active {
+  color: var(--text, #f5f0e8) !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+  border: 1px solid var(--border, rgba(225, 29, 72, 0.35)) !important;
+  box-shadow: none !important;
+}
+
+.topbar .nav-right,
+header .nav-right {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+.topbar select,
+.topbar .theme-sel,
+header select {
+  background: rgba(0, 0, 0, 0.45) !important;
+  color: var(--text, #f5f0e8) !important;
+  border: 1px solid var(--border, rgba(225, 29, 72, 0.28)) !important;
+  border-radius: 8px !important;
+  padding: 6px 12px !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  outline: none !important;
+  cursor: pointer !important;
+}
+
+.topbar .compiler-cta,
+header .compiler-cta {
+  text-decoration: none !important;
+  padding: 7px 14px !important;
+  border-radius: 8px !important;
+  background: var(--gold, var(--accent, #e11d48)) !important;
+  color: #fff !important;
+  font-weight: 900 !important;
+  font-size: 0.74rem !important;
+  letter-spacing: 0.08em !important;
+  border: none !important;
+  white-space: nowrap !important;
+}
+
+/* === UNIFIED THEME & COMPILER CTA SYNC === */
+:root, [data-theme="crimson"] {
+  --nav-accent: #e11d48;
+  --nav-accent-bright: #ff2a5f;
+  --nav-cta-bg: #e11d48;
+  --nav-cta-text: #ffffff;
+}
+[data-theme="gold"] {
+  --nav-accent: #d4a017;
+  --nav-accent-bright: #f5c542;
+  --nav-cta-bg: #d4a017;
+  --nav-cta-text: #0b0b0c;
+}
+[data-theme="obsidian"] {
+  --nav-accent: #9ca3af;
+  --nav-accent-bright: #f3f4f6;
+  --nav-cta-bg: #f3f4f6;
+  --nav-cta-text: #09090b;
+}
+[data-theme="violet"] {
+  --nav-accent: #8b5cf6;
+  --nav-accent-bright: #a78bfa;
+  --nav-cta-bg: #8b5cf6;
+  --nav-cta-text: #ffffff;
+}
+
+.topbar .compiler-cta {
+  background: var(--nav-cta-bg) !important;
+  color: var(--nav-cta-text) !important;
+  border-color: var(--nav-accent-bright) !important;
+}
+.topbar .compiler-cta:hover {
+  background: var(--nav-accent-bright) !important;
+}
+.topbar .nav-pills a.active {
+  color: var(--nav-accent-bright) !important;
+  border-color: var(--nav-accent) !important;
+}
+.topbar .brand-dot {
+  background: var(--nav-accent-bright) !important;
+}
+
+/* === LEARN.HTML & GLOBAL PAGE ACCENT SYNC === */
+:root, [data-theme="crimson"] {
+  --accent: #e11d48;
+  --accent-bright: #ff2a5f;
+  --gold: #e11d48;
+  --gold-bright: #ff2a5f;
+}
+[data-theme="gold"] {
+  --accent: #d4a017;
+  --accent-bright: #f5c542;
+  --gold: #d4a017;
+  --gold-bright: #f5c542;
+}
+[data-theme="obsidian"] {
+  --accent: #9ca3af;
+  --accent-bright: #f3f4f6;
+  --gold: #9ca3af;
+  --gold-bright: #f3f4f6;
+}
+[data-theme="violet"] {
+  --accent: #8b5cf6;
+  --accent-bright: #a78bfa;
+  --gold: #8b5cf6;
+  --gold-bright: #a78bfa;
+}
+
+/* === COMPILER.HTML FULL-WIDTH ANTI-CONGESTION FIX === */
+body.compiler-page .wrap,
+body.compiler-page main,
+main.compiler-wrap,
+.compiler-grid,
+.editor-grid {
+  max-width: 1440px !important;
+  width: 96% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+.topbar {
+  max-width: 1440px !important;
+  width: 96% !important;
+  margin: 14px auto !important;
+}
+
+/* === BRAND "STROKE" ACCENT SYNC === */
+html body #siteHeader.topbar .brand b,
+.topbar .brand b {
+  color: var(--nav-accent-bright) !important;
+}
