@@ -4,7 +4,7 @@
   <script src="bs-v5-perf.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Live Compiler & Analyzer — BLACKSTROKE</title>
+  <title>BlackStroke Studio — BLACKSTROKE</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0608' stroke='%23e11d48' stroke-width='4'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='28' fill='%23ff2e5b'%3EBS%3C/text%3E%3C/svg%3E" />
   <style>
     :root, [data-theme="crimson"] {
@@ -645,7 +645,20 @@
   <script src="bs-p2-hub.js"></script>
   <script src="bs-p3-compiler.js"></script>
   <script src="bs-p4-range.js"></script>
-  <link rel="stylesheet" href="bs-responsive.css?v=20261230-015342">
+  <link rel="stylesheet" href="bs-responsive.css?v=20261230-055904">
+  <link rel="stylesheet" href="bs-vscode-ui.css?v=20261230-062032">
+  <link rel="stylesheet" href="bs-share-export.css?v=20261230-064457">
+  <link rel="stylesheet" href="bs-templates.css?v=20261230-064457">
+<!-- BS_NAV_REDLAB_FIT_START -->
+<style id="bs-nav-redlab-fit">
+  header a[href*="redlab"], nav a[href*="redlab"],
+  header a[href*="netlab"], nav a[href*="netlab"] { white-space: nowrap; }
+  @media (max-width: 1260px) {
+    header nav, nav.navbar, .nav-links { gap: clamp(6px, 1vw, 16px); }
+    header nav a, nav.navbar a, .nav-links a { font-size: clamp(10.5px, 0.95vw, 12.5px); white-space: nowrap; }
+  }
+</style>
+<!-- BS_NAV_REDLAB_FIT_END -->
 </head>
 <body>
   <header id="siteHeader" class="topbar">
@@ -657,7 +670,8 @@
     <a href="https://github.com/team-blackstroke" target="_blank" rel="noopener">GitHub</a>
     <a href="learn.html">Learn</a>
         <a href="tools.html">CTF TOOLS</a>
-      <a href="labs.html">LABS</a>
+      <a href="labs.html">LABS</a> <a href="netlab.html">NETLAB</a>
+<a href="redlab.html">REDLAB</a>
   </nav>
   <div class="nav-right">
     <select id="themeSelect" class="theme-sel" title="Switch Theme">
@@ -666,7 +680,7 @@
       <option value="obsidian">Obsidian</option>
       <option value="violet">Ash Violet</option>
     </select>
-    <a href="#" class="compiler-cta" onclick="event.preventDefault()">Compiler</a>
+    <a href="#" class="compiler-cta" onclick="event.preventDefault()">STUDIO</a>
   </div>
 </header>
 
@@ -2964,10 +2978,17 @@ Min-Heap: Parent <= Children   (smallest on top)</div>
   <script src="bs-v5-fx.js"></script>
   <script src="bs-v5-term.js"></script>
   <script src="bs-v5-intel.js"></script>
-  <script src="bs-v5-compiler-fix.js"></script>
+  <script src="bs-v5-compiler-fix.js?v=20261230-061253"></script>
   <script src="bs-v5-ops.js"></script>
   <script src="bs-v5-final.js"></script>
-  <script src="bs-responsive.js?v=20261230-015342" defer></script>
+  <script src="bs-responsive.js?v=20261230-055904" defer></script>
+  <script src="bs-web-sandbox.js?v=20261230-060656" defer></script>
+  <script src="bs-vscode-ui.js?v=20261230-062032" defer></script>
+  <script src="bs-share-export.js?v=20261230-063143" defer></script>
+  <script src="bs-smart-editor.js?v=20261230-063810" defer></script>
+  <script src="bs-memory-guard.js?v=20261230-064154" defer></script>
+  <script src="bs-templates.js?v=20261230-065138" defer></script>
+  <script src="bs-runner.js?v=20261230-065930" defer></script>
 </body>
 </html>
 

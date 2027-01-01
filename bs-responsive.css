@@ -1,4 +1,4 @@
-/* BlackStroke v5 - Global Responsive & Mobile Hamburger Menu Layer */
+/* BlackStroke v5 - Global Responsive, Mobile Hamburger Menu & Collapsible Corner HUD Layer */
 html, body {
   max-width: 100%;
   overflow-x: hidden;
@@ -14,9 +14,14 @@ input, select, textarea {
   box-sizing: border-box;
 }
 
-/* Always hide hamburger toggle on desktop */
-.bs-mnav-toggle {
+/* Hidden on desktop */
+.bs-mnav-toggle,
+#bs-hud-mob-toggle {
   display: none !important;
+}
+
+#bs-p4-cs-fab {
+  transition: opacity 0.15s ease, bottom 0.15s ease, right 0.15s ease, transform 0.15s ease, border-color 0.15s ease !important;
 }
 
 @media (max-width: 900px) {
@@ -30,20 +35,18 @@ input, select, textarea {
     overflow-x: clip !important;
   }
 
-  /* Keep spacer frozen when menu opens so page does not jump down */
   html.bs-mnav-is-open #bs-nav-spacer {
     height: var(--bs-nav-closed-h, 72px) !important;
     flex: 0 0 var(--bs-nav-closed-h, 72px) !important;
     max-height: var(--bs-nav-closed-h, 72px) !important;
   }
 
-  /* Hide floating cheatsheet button while menu drawer is open */
-  html.bs-mnav-is-open #bs-p4-cs-fab {
+  html.bs-mnav-is-open #bs-p4-cs-fab,
+  html.bs-mnav-is-open #bs-hud-mob-toggle {
     opacity: 0 !important;
     pointer-events: none !important;
   }
 
-  /* --- HAMBURGER NAVBAR HOST (supports same-element OR nested .bs-mnav-row) --- */
   .bs-mnav-host {
     width: 100% !important;
     max-width: 100vw !important;
@@ -123,7 +126,6 @@ input, select, textarea {
     text-overflow: ellipsis !important;
   }
 
-  /* Hamburger button */
   .bs-mnav-host .bs-mnav-toggle {
     order: 2 !important;
     display: inline-flex !important;
@@ -191,12 +193,10 @@ input, select, textarea {
     transform: translateY(-4.5px) rotate(-45deg) !important;
   }
 
-  /* Collapsed state: hide menu items cleanly */
   .bs-mnav-host:not(.bs-mnav-open) .bs-mnav-item {
     display: none !important;
   }
 
-  /* Expanded drawer items: strictly full width on new rows */
   .bs-mnav-host.bs-mnav-open .bs-mnav-item {
     display: flex !important;
     order: 3 !important;
@@ -320,7 +320,6 @@ input, select, textarea {
     box-sizing: border-box !important;
   }
 
-  /* Fallback for any non-tagged header/nav */
   header:not(.bs-mnav-host):not(.bs-mnav-inside),
   nav:not(.bs-mnav-host):not(.bs-mnav-inside) {
     width: 100% !important;
@@ -331,7 +330,6 @@ input, select, textarea {
     padding: 8px 12px !important;
   }
 
-  /* Main containers & split layouts */
   main,
   .container,
   .wrapper,
@@ -366,7 +364,13 @@ input, select, textarea {
   }
 
   .sidebar,
-  aside,
+  aside {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    position: static !important;
+  }
+
   .editor-pane,
   .output-pane,
   .left-pane,
@@ -375,10 +379,33 @@ input, select, textarea {
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
-    position: static !important;
   }
 
-  /* CodeMirror & code/terminal blocks */
+  [data-bs-ws-host="1"] {
+    position: relative !important;
+    min-height: 280px !important;
+  }
+
+  [data-bs-ws-diag="1"] {
+    position: relative !important;
+    min-height: 220px !important;
+  }
+
+  .editor-pane pre,
+  .code-editor pre,
+  .editor-wrap pre,
+  .code-wrap pre,
+  .CodeMirror pre,
+  [data-bs-editor="1"] pre {
+    white-space: pre !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+  }
+
+  [data-bs-editor="1"] textarea {
+    touch-action: manipulation !important;
+  }
+
   .CodeMirror,
   .CodeMirror-scroll {
     width: 100% !important;
@@ -421,11 +448,44 @@ input, select, textarea {
   }
 }
 
-@media (max-width: 768px) {
+/* Narrow phone screens: collapse floating corner HUD pills behind one clean HUD button */
+@media (max-width: 680px) {
   body {
-    padding-bottom: 84px !important;
+    padding-bottom: 58px !important;
   }
 
+  #bs-hud-mob-toggle {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    position: fixed !important;
+    right: 8px !important;
+    bottom: 8px !important;
+    z-index: 999990 !important;
+    height: 28px !important;
+    padding: 0 10px !important;
+    border-radius: 999px !important;
+    border: 1px solid rgba(255, 45, 85, 0.58) !important;
+    background: rgba(10, 12, 18, 0.94) !important;
+    color: #ffe4ea !important;
+    font-family: Consolas, 'JetBrains Mono', ui-monospace, monospace !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.09em !important;
+    text-transform: uppercase !important;
+    cursor: pointer !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6) !important;
+  }
+
+  html.bs-hud-mob-collapsed [data-bs-hud-pill="1"] {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
+
+@media (max-width: 768px) {
   .bs-p4-top,
   .bs-p4-drill,
   .bs-p4-body,
@@ -493,12 +553,9 @@ input, select, textarea {
   }
 
   #bs-p4-cs-fab {
-    right: 10px !important;
-    bottom: 12px !important;
     padding: 7px 10px !important;
     font-size: 10px !important;
     gap: 5px !important;
-    transition: opacity 0.15s ease, bottom 0.15s ease !important;
   }
 
   p, li, h1, h2, h3, h4 {

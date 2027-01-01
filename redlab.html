@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="crimson">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REDLAB v2 — Interactive Security Workbench &amp; 78-Command Terminal</title>
+  <meta name="description" content="5 unique client-side security engineering labs (CI/CD Supply Chain, Cloud IAM, C Stack Visualizer, K8s Hardening, API/JWT Logic) plus a 78-command interactive terminal & encyclopedia." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0608' stroke='%23e11d48' stroke-width='4'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='28' fill='%23ff2e5b'%3EBS%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="navbar.css" />
+  <link rel="stylesheet" href="blackstroke-fx.css" />
+  <link rel="stylesheet" href="blackstroke-v5.css" />
+  <link rel="stylesheet" href="bs-v5-term.css" />
+  <link rel="stylesheet" href="bs-v5-intel.css" />
+  <link rel="stylesheet" href="bs-v5-perf.css" />
+  <link rel="stylesheet" href="bs-v5-ops.css" />
+  <link rel="stylesheet" href="bs-v5-final.css" />
+  <link rel="stylesheet" href="bs-responsive.css?v=20261230-055904">
+  <link rel="stylesheet" href="bs-vscode-ui.css?v=20261230-062032">
+  <style>
+    :root, [data-theme="crimson"] {
+      --bg: #070506; --bg-rad: #240911; --panel: #120a0d; --panel-2: #190d12;
+      --border: #3a1820; --border-hot: #8a1c34; --text: #f5ebed; --muted: #a0868d;
+      --accent: #e11d48; --accent-bright: #ff2e5b; --accent-deep: #881337;
+      --gold: #fbbf24; --glow: 0 0 24px rgba(225,29,72,0.35);
+      --particle: rgba(255,46,91,0.5); --line: rgba(225,29,72,0.16);
+    }
+    [data-theme="gold"] {
+      --bg: #090604; --bg-rad: #261405; --panel: #140e08; --panel-2: #1d140b;
+      --border: #3f2814; --border-hot: #8c4d14; --text: #f7efe6; --muted: #a68c74;
+      --accent: #d97706; --accent-bright: #f59e0b; --accent-deep: #78350f;
+      --gold: #fde68a; --glow: 0 0 24px rgba(245,158,11,0.3);
+      --particle: rgba(245,158,11,0.5); --line: rgba(217,119,6,0.16);
+    }
+    [data-theme="obsidian"] {
+      --bg: #050505; --bg-rad: #171717; --panel: #101010; --panel-2: #181818;
+      --border: #2a2a2a; --border-hot: #525252; --text: #f4f4f5; --muted: #a1a1aa;
+      --accent: #dc2626; --accent-bright: #ef4444; --accent-deep: #7f1d1d;
+      --gold: #fbbf24; --glow: 0 0 22px rgba(239,68,68,0.28);
+      --particle: rgba(239,68,68,0.45); --line: rgba(220,38,38,0.14);
+    }
+    [data-theme="violet"] {
+      --bg: #08040a; --bg-rad: #230c24; --panel: #130916; --panel-2: #1c0d21;
+      --border: #3b1c45; --border-hot: #7c2d6e; --text: #f6ecf7; --muted: #a389aa;
+      --accent: #db2777; --accent-bright: #f43f8e; --accent-deep: #831843;
+      --gold: #fbbf24; --glow: 0 0 24px rgba(244,63,142,0.34);
+      --particle: rgba(244,63,142,0.5); --line: rgba(219,39,119,0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, var(--bg-rad) 0%, var(--bg) 52%), var(--bg);
+      color: var(--text); min-height: 100vh; overflow-x: hidden; line-height: 1.5;
+    }
+    #emberCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .wrapper { position: relative; z-index: 2; }
+
+    /* Reactive Floating Navbar */
+    header { position: sticky; top: 0; z-index: 20; padding: 14px 20px 0; transition: padding 0.25s ease; }
+    header.scrolled { padding: 8px 20px 0; }
+    .nav {
+      max-width: 1220px; margin: 0 auto; padding: 10px 18px;
+      background: rgba(14, 8, 11, 0.78); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+      transition: all 0.25s ease;
+    }
+    header.scrolled .nav {
+      background: rgba(10, 6, 8, 0.94); border-color: var(--border-hot);
+      box-shadow: 0 10px 34px rgba(0,0,0,0.65), var(--glow);
+      padding: 8px 16px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-weight: 900; font-size: 1.08rem; letter-spacing: 0.03em; text-transform: uppercase;
+      color: var(--text); text-decoration: none; white-space: nowrap;
+    }
+    .brand-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--accent-bright); box-shadow: 0 0 12px var(--accent-bright);
+    }
+    .brand b { color: var(--accent-bright); font-weight: 900; }
+    .nav-center {
+      display: flex; align-items: center; gap: 4px;
+      background: rgba(255,255,255,0.03); padding: 4px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .nav-center a {
+      color: var(--muted); text-decoration: none; font-size: 0.8rem; font-weight: 700;
+      padding: 6px 13px; border-radius: 7px; transition: all 0.18s ease;
+    }
+    .nav-center a:hover { color: var(--text); background: rgba(255,255,255,0.07); }
+    .nav-center a.active {
+      color: #fff; background: rgba(225,29,72,0.18);
+      box-shadow: inset 0 0 0 1px var(--border-hot);
+    }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .theme-select {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; outline: none;
+    }
+    .nav-cta {
+      padding: 7px 15px; border-radius: 8px; text-decoration: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+      color: #fff; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em;
+      text-transform: uppercase; border: 1px solid var(--accent-bright);
+      box-shadow: var(--glow); white-space: nowrap; transition: transform 0.15s;
+    }
+    .nav-cta:hover { transform: translateY(-1px); }
+    @media (max-width: 780px) { .nav { flex-wrap: wrap; justify-content: center; } }
+
+    main { max-width: 1220px; margin: 0 auto; padding: 40px 22px 72px; }
+
+    /* Two-column Hero (fills empty right side) */
+    .hero-grid {
+      display: grid; grid-template-columns: 1.25fr 0.85fr; gap: 28px; align-items: center;
+      padding: 20px 0 36px;
+    }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
+
+    .eyebrow {
+      display: inline-flex; padding: 5px 12px; border-radius: 999px;
+      border: 1px solid var(--border-hot); background: rgba(225,29,72,0.12);
+      color: var(--accent-bright); font-size: 0.72rem; font-weight: 800;
+      letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 14px;
+    }
+    .hero h1 { font-size: clamp(2.3rem, 5vw, 3.8rem); font-weight: 900; line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 14px; }
+    .hero h1 span { color: var(--accent-bright); text-shadow: var(--glow); }
+    .hero p { color: var(--muted); font-size: 1.02rem; max-width: 600px; margin-bottom: 24px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      padding: 11px 20px; border-radius: 8px; font-size: 0.84rem; font-weight: 800;
+      text-decoration: none; text-transform: uppercase; letter-spacing: 0.05em;
+      border: 1px solid var(--border-hot); transition: transform 0.15s;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-deep)); color: #fff; box-shadow: var(--glow); }
+    .btn-primary:hover { transform: translateY(-2px); }
+    .btn-ghost { background: var(--panel-2); color: var(--text); }
+
+    /* Hero Terminal Card */
+    .hero-card {
+      background: rgba(15, 8, 11, 0.9); border: 1px solid var(--border-hot);
+      border-radius: 14px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,0.55), var(--glow);
+    }
+    .hc-top {
+      padding: 10px 14px; background: var(--panel-2); border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem;
+      font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .hc-dots { display: flex; gap: 6px; }
+    .hc-dots span { width: 9px; height: 9px; border-radius: 50%; background: var(--border-hot); }
+    .hc-dots span:first-child { background: var(--accent-bright); }
+    .hc-body {
+      padding: 18px; font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.82rem; line-height: 1.75;
+      color: #e6d3d8;
+    }
+    .hc-key { color: var(--accent-bright); font-weight: 700; }
+    .hc-val { color: var(--gold); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 16px 0 42px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .kpi-val { font-size: 1.7rem; font-weight: 900; color: var(--accent-bright); }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+    .section-title { font-size: 1.2rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; margin: 44px 0 18px; display: flex; align-items: center; gap: 10px; }
+    .section-title::before { content: ""; width: 5px; height: 20px; background: var(--accent-bright); box-shadow: var(--glow); border-radius: 2px; }
+
+    .roster-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 16px; }
+    .member {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px 18px;
+      text-align: center; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .member:hover { transform: translateY(-4px); border-color: var(--accent-bright); box-shadow: var(--glow); }
+    .avatar-ring {
+      width: 96px; height: 96px; margin: 0 auto 14px; border-radius: 50%;
+      padding: 3px; background: linear-gradient(135deg, var(--accent-bright), var(--accent-deep));
+      box-shadow: 0 0 18px rgba(225,29,72,0.35);
+    }
+    .avatar-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; background: var(--panel-2); }
+    .member-rank { font-size: 0.7rem; font-weight: 800; color: var(--accent-bright); letter-spacing: 0.08em; text-transform: uppercase; }
+    .member-name { font-size: 1.04rem; font-weight: 800; margin: 5px 0 3px; }
+    .member-role { font-size: 0.82rem; color: var(--muted); }
+
+    .ctf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .ctf-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; transition: border-color 0.2s, transform 0.2s; }
+    .ctf-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .ctf-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+    .ctf-name { font-weight: 800; font-size: 0.96rem; }
+    .ctf-tag { font-size: 0.66rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-hot); color: var(--accent-bright); white-space: nowrap; text-transform: uppercase; }
+    .ctf-meta { font-size: 0.8rem; color: var(--muted); }
+    .ctf-result { margin-top: 8px; font-size: 0.84rem; font-weight: 700; color: var(--gold); }
+
+    footer { text-align: center; padding: 28px 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.82rem; margin-top: 44px; }
+    footer a { color: var(--accent-bright); text-decoration: none; font-weight: 700; }
+    /* Active Nav Pill (matches learn.html) */
+    .nav-links a.active,
+    .nav-pills a.active,
+    nav a.active {
+      background: #f59e0b !important;
+      color: #120804 !important;
+      font-weight: 800 !important;
+      box-shadow: 0 0 14px rgba(245,158,11,0.35);
+      border-radius: 999px;
+    }
+  </style>
+  <style id="bs-nav-redlab-fit">
+  header a[href*="redlab"], nav a[href*="redlab"],
+  header a[href*="netlab"], nav a[href*="netlab"] { white-space: nowrap; }
+  @media (max-width: 1260px) {
+    header nav, nav.navbar, .nav-links { gap: clamp(6px, 1vw, 16px); }
+    header nav a, nav.navbar a, .nav-links a { font-size: clamp(10.5px, 0.95vw, 12.5px); white-space: nowrap; }
+  }
+</style>
+
+  <style id="rl2-css">
+    :root {
+      --rl-bg: #07070c;
+      --rl-bg2: #0d0e16;
+      --rl-panel: #121420;
+      --rl-pri: #f43f5e;
+      --rl-pri2: #fb7185;
+      --rl-on-pri: #fff5f6;
+      --rl-ok: #34d399;
+      --rl-warn: #fbbf24;
+      --rl-info: #38bdf8;
+      --rl-purp: #c084fc;
+      --rl-txt: #e2e8f0;
+      --rl-dim: rgba(203, 213, 225, 0.74);
+      --rl-bdr: rgba(255, 255, 255, 0.11);
+      --rl-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+      --rl-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--rl-bg); color: var(--rl-txt);
+      font-family: var(--rl-sans); max-width: 100%; overflow-x: clip;
+    }
+    header a[href*="redlab"], nav a[href*="redlab"],
+    header a[href*="netlab"], nav a[href*="netlab"] { white-space: nowrap; }
+
+    .rl-fb-hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 16px; background: #0a0a10; border-bottom: 1px solid var(--rl-bdr);
+    }
+    .rl-fb-brand { color: #fff; font: 800 13.5px/1 var(--rl-mono); text-decoration: none; letter-spacing: .08em; white-space: nowrap; }
+    .rl-fb-hdr nav { display: flex; align-items: center; gap: 10px; overflow-x: auto; }
+    .rl-fb-hdr nav a { color: var(--rl-dim); text-decoration: none; font: 700 11px/1 var(--rl-mono); padding: 6px 8px; white-space: nowrap; }
+    .rl-fb-hdr nav a.active { color: #fff; border-bottom: 2px solid var(--rl-pri); }
+
+    #rl-root {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 10px; min-height: calc(100dvh - 64px);
+    }
+    /* Top toolbar */
+    .rl-top {
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+      padding: 8px 10px; border-radius: 12px;
+      background: var(--rl-bg2); border: 1px solid var(--rl-bdr);
+    }
+    .rl-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 30px; padding: 0 10px; border-radius: 8px;
+      background: rgba(244,63,94,.14); border: 1px solid rgba(251,113,133,.45);
+      color: var(--rl-pri2); font: 800 10.6px/1 var(--rl-mono); letter-spacing: .06em; white-space: nowrap;
+    }
+    .rl-badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--rl-pri2); display: inline-block; }
+    .rl-tabs-lab { display: inline-flex; gap: 5px; flex-wrap: wrap; }
+    .rl-btn {
+      height: 30px; padding: 0 10px; border-radius: 8px;
+      border: 1px solid var(--rl-bdr); background: rgba(255,255,255,.04);
+      color: var(--rl-txt); font: 700 10.5px/1 var(--rl-mono);
+      cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .rl-btn:hover { border-color: rgba(251,113,133,.5); color: #fff; background: rgba(244,63,94,.12); }
+    .rl-btn.on { background: var(--rl-pri); border-color: var(--rl-pri2); color: var(--rl-on-pri); }
+    .rl-btn.ok { background: rgba(52,211,153,.14); border-color: rgba(52,211,153,.5); color: var(--rl-ok); }
+    .rl-btn.info { background: rgba(56,189,248,.12); border-color: rgba(56,189,248,.45); color: var(--rl-info); }
+    .rl-sp { flex: 1 1 auto; }
+
+    /* Mobile pane tabs */
+    .rl-mpanes { display: none; gap: 5px; }
+    .rl-mpane-btn {
+      flex: 1 1 0; height: 34px; border-radius: 8px;
+      border: 1px solid var(--rl-bdr); background: var(--rl-panel);
+      color: var(--rl-dim); font: 700 10.5px/1 var(--rl-mono); cursor: pointer;
+    }
+    .rl-mpane-btn.on { background: var(--rl-pri); color: #fff; border-color: var(--rl-pri2); }
+
+    /* Main split layout */
+    .rl-main {
+      display: grid; gap: 10px; flex: 1 1 auto;
+      grid-template-columns: minmax(0, 1.08fr) minmax(380px, 1fr);
+      min-height: 540px;
+    }
+    .rl-pane {
+      display: flex; flex-direction: column; min-width: 0;
+      border-radius: 12px; border: 1px solid var(--rl-bdr);
+      background: var(--rl-bg2); overflow: hidden;
+    }
+    .rl-phdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 8px 11px; background: rgba(255,255,255,.03);
+      border-bottom: 1px solid var(--rl-bdr);
+      font: 800 10.5px/1.2 var(--rl-mono); letter-spacing: .04em; text-transform: uppercase; color: #cbd5e1;
+    }
+    .rl-pbody { flex: 1 1 auto; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* Lab score bar */
+    .rl-meter {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 9px 11px; border-radius: 10px;
+      background: var(--rl-panel); border: 1px solid var(--rl-bdr);
+      font: 700 11px/1.2 var(--rl-mono);
+    }
+    .rl-bar { flex: 1 1 150px; height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .rl-bar i { display: block; height: 100%; width: 20%; background: var(--rl-pri2); transition: width .2s ease, background-color .2s ease; }
+    .rl-pill {
+      padding: 4px 8px; border-radius: 6px; font: 700 10px/1 var(--rl-mono);
+      border: 1px solid var(--rl-bdr); background: rgba(0,0,0,.35);
+    }
+    .rl-pill.good { color: var(--rl-ok); border-color: rgba(52,211,153,.45); }
+    .rl-pill.warn { color: var(--rl-warn); border-color: rgba(251,191,36,.45); }
+    .rl-pill.bad { color: var(--rl-pri2); border-color: rgba(251,113,133,.5); }
+
+    /* SVG stage inside labs */
+    .rl-svgwrap {
+      border-radius: 10px; border: 1px solid var(--rl-bdr);
+      background-color: #06060b;
+      background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+      background-size: 24px 24px; overflow: hidden;
+    }
+    .rl-svgwrap svg { width: 100%; height: auto; display: block; }
+
+    /* Controls grid */
+    .rl-toggles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 7px; }
+    .rl-tog {
+      display: flex; align-items: flex-start; gap: 9px; text-align: left; width: 100%;
+      padding: 9px 10px; border-radius: 9px;
+      border: 1px solid var(--rl-bdr); background: var(--rl-panel);
+      color: var(--rl-txt); cursor: pointer; font: 500 11.2px/1.35 var(--rl-sans);
+    }
+    .rl-tog.on { border-color: rgba(52,211,153,.55); background: rgba(16,185,129,.1); }
+    .rl-tog-sw {
+      width: 18px; height: 18px; border-radius: 5px; flex: 0 0 18px; margin-top: 1px;
+      border: 1px solid var(--rl-bdr); display: grid; place-items: center;
+      font: 800 10px/1 var(--rl-mono); color: #64748b; background: #07080d;
+    }
+    .rl-tog.on .rl-tog-sw { background: var(--rl-ok); color: #051811; border-color: var(--rl-ok); }
+    .rl-tog b { display: block; font: 800 11px/1.2 var(--rl-mono); color: #fff; margin-bottom: 2px; }
+
+    .rl-note {
+      padding: 9px 11px; border-radius: 9px;
+      background: #080a10; border: 1px solid var(--rl-bdr);
+      font: 500 11.2px/1.45 var(--rl-sans); color: #cbd5e1;
+    }
+    .rl-note code, .rl-code {
+      display: block; margin-top: 6px; padding: 8px 10px; border-radius: 8px;
+      background: #040509; border: 1px solid rgba(255,255,255,.08);
+      font: 600 10.6px/1.45 var(--rl-mono); color: #86efac; white-space: pre-wrap; word-break: break-word;
+    }
+
+    /* Stack Frame Visualizer */
+    .rl-stack { display: flex; flex-direction: column; gap: 6px; }
+    .rl-sblk {
+      border-radius: 8px; padding: 8px 10px; border: 1px solid var(--rl-bdr); background: #0a0c14;
+    }
+    .rl-sblk-hdr { display: flex; justify-content: space-between; font: 800 10.4px/1.2 var(--rl-mono); margin-bottom: 5px; }
+    .rl-cells { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
+    .rl-cell {
+      padding: 4px 2px; text-align: center; border-radius: 4px;
+      font: 700 10px/1.1 var(--rl-mono);
+      background: #141826; border: 1px solid rgba(255,255,255,.08); color: #94a3b8;
+    }
+    .rl-cell.fill { background: rgba(56,189,248,.18); border-color: rgba(56,189,248,.5); color: #e0f2fe; }
+    .rl-cell.hit { background: rgba(244,63,94,.28); border-color: rgba(251,113,133,.8); color: #ffe4e6; }
+    .rl-cell.can { background: rgba(251,191,36,.16); border-color: rgba(251,191,36,.5); color: #fde68a; }
+    .rl-inp-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .rl-inp {
+      flex: 1 1 200px; height: 32px; padding: 0 10px; border-radius: 8px;
+      border: 1px solid var(--rl-bdr); background: #05060b; color: #fff;
+      font: 600 11.6px/1 var(--rl-mono);
+    }
+    .rl-ta {
+      width: 100%; min-height: 70px; padding: 8px; border-radius: 8px;
+      border: 1px solid var(--rl-bdr); background: #05060b; color: #e2e8f0;
+      font: 600 11px/1.4 var(--rl-mono); resize: vertical;
+    }
+
+    /* API lab cards */
+    .rl-card { padding: 10px 11px; border-radius: 10px; border: 1px solid var(--rl-bdr); background: var(--rl-panel); }
+    .rl-card h4 { margin: 0 0 6px; font: 800 11.4px/1.2 var(--rl-mono); color: #fff; }
+
+    /* Right panel: 78-Command Terminal & Directory */
+    .rl-catbar {
+      display: flex; gap: 4px; overflow-x: auto; padding: 7px 10px;
+      border-bottom: 1px solid var(--rl-bdr); background: #090a12; scrollbar-width: none;
+    }
+    .rl-catbar::-webkit-scrollbar { display: none; }
+    .rl-cat {
+      height: 24px; padding: 0 8px; border-radius: 99px; flex: 0 0 auto;
+      border: 1px solid var(--rl-bdr); background: rgba(255,255,255,.03);
+      color: var(--rl-dim); font: 700 9.8px/1 var(--rl-mono); cursor: pointer; white-space: nowrap;
+    }
+    .rl-cat.on { background: rgba(56,189,248,.18); border-color: rgba(56,189,248,.6); color: #e0f2fe; }
+
+    #rl-term-view { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+    #rl-dir-view { display: none; flex-direction: column; flex: 1 1 auto; min-height: 0; padding: 10px; gap: 8px; overflow: auto; }
+    #rl-dir-view.on { display: flex; }
+    #rl-term-view.off { display: none; }
+
+    .rl-out {
+      flex: 1 1 auto; overflow-y: auto; padding: 10px 11px;
+      background: #05060b; font: 500 11.3px/1.46 var(--rl-mono);
+      min-height: 300px; max-height: calc(100dvh - 280px);
+    }
+    .rl-entry {
+      margin-bottom: 10px; padding: 9px 10px; border-radius: 9px;
+      border: 1px solid rgba(255,255,255,.09); background: #0b0d16;
+    }
+    .rl-entry.cmdcard { border-color: rgba(56,189,248,.35); }
+    .rl-ehdr { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
+    .rl-ename { font: 800 13px/1.1 var(--rl-mono); color: #38bdf8; }
+    .rl-esub { font: 600 10.6px/1.4 var(--rl-sans); color: #e2e8f0; margin-bottom: 6px; }
+    .rl-eflags { margin: 5px 0; padding-left: 16px; color: #cbd5e1; font: 500 10.5px/1.48 var(--rl-mono); }
+    .rl-eflags b { color: #fde68a; }
+    .rl-eblue { font: 600 10.2px/1.4 var(--rl-sans); color: #86efac; margin-top: 5px; }
+    .rl-esim {
+      margin-top: 6px; padding: 7px 8px; border-radius: 6px;
+      background: #030408; border: 1px solid rgba(255,255,255,.07);
+      color: #94a3b8; font: 500 10.2px/1.4 var(--rl-mono); white-space: pre-wrap;
+    }
+    .rl-listgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 5px; margin-top: 6px; }
+    .rl-litem {
+      text-align: left; padding: 6px 8px; border-radius: 7px;
+      border: 1px solid var(--rl-bdr); background: #101320; color: #e2e8f0;
+      cursor: pointer; font: 600 10.2px/1.3 var(--rl-mono);
+    }
+    .rl-litem:hover { border-color: rgba(56,189,248,.6); background: rgba(56,189,248,.12); }
+    .rl-litem span { display: block; color: var(--rl-dim); font: 400 9.8px/1.25 var(--rl-sans); margin-top: 2px; }
+
+    /* Directory cards */
+    .rl-dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 7px; }
+    .rl-dcard {
+      padding: 8px 10px; border-radius: 9px; border: 1px solid var(--rl-bdr);
+      background: var(--rl-panel); cursor: pointer; text-align: left;
+    }
+    .rl-dcard:hover { border-color: rgba(56,189,248,.55); }
+    .rl-dcard strong { display: flex; justify-content: space-between; font: 800 12px/1.2 var(--rl-mono); color: #38bdf8; }
+    .rl-dcard em { font: 700 9px/1 var(--rl-mono); font-style: normal; color: var(--rl-warn); }
+    .rl-dcard p { margin: 4px 0 0; font: 400 10.6px/1.35 var(--rl-sans); color: var(--rl-dim); }
+
+    /* Terminal input + live autocomplete popup */
+    .rl-inwrap {
+      position: relative; display: flex; align-items: center; gap: 7px;
+      padding: 9px 10px; border-top: 1px solid rgba(56,189,248,.28); background: #090b13;
+    }
+    .rl-prm { color: var(--rl-ok); font: 800 10.8px/1 var(--rl-mono); white-space: nowrap; }
+    #rl-cmd-inp {
+      flex: 1 1 auto; min-width: 80px; border: 0; outline: none; background: transparent;
+      color: #fff; font: 600 12px/1.3 var(--rl-mono);
+    }
+    #rl-ac {
+      position: absolute; left: 8px; right: 8px; bottom: calc(100% + 4px);
+      max-height: 220px; overflow-y: auto; display: none; z-index: 40;
+      border-radius: 10px; border: 1px solid rgba(56,189,248,.48);
+      background: #0d101b; box-shadow: 0 -10px 30px rgba(0,0,0,.85);
+    }
+    #rl-ac.open { display: block; }
+    .rl-ac-row {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+      padding: 7px 10px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,.05);
+      font: 700 11px/1.25 var(--rl-mono); color: #38bdf8;
+    }
+    .rl-ac-row:hover { background: rgba(56,189,248,.16); }
+    .rl-ac-row span { color: var(--rl-dim); font: 400 10.5px/1.25 var(--rl-sans); text-align: right; }
+
+    #rl-toast {
+      position: fixed; left: 50%; top: 72px; transform: translateX(-50%);
+      padding: 7px 13px; border-radius: 8px; background: #0c0e18; color: #fff;
+      border: 1px solid rgba(56,189,248,.55); font: 700 10.5px/1.2 var(--rl-mono);
+      opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 9999;
+    }
+    #rl-toast.on { opacity: 1; }
+
+    .rl-foot {
+      padding: 6px 10px; border-radius: 10px; border: 1px solid var(--rl-bdr);
+      background: var(--rl-bg2); font: 600 10px/1.3 var(--rl-mono); color: var(--rl-dim);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+    }
+
+    @media (max-width: 980px) {
+      .rl-mpanes { display: flex; }
+      .rl-main { grid-template-columns: 1fr; }
+      #rl-root[data-mp="labs"] #rl-pane-term { display: none; }
+      #rl-root[data-mp="term"] #rl-pane-lab { display: none; }
+      #rl-root[data-mp="dir"] #rl-pane-lab { display: none; }
+      .rl-out { max-height: 55dvh; }
+    }
+    @media (max-width: 540px) {
+      #rl-root { padding: 6px; }
+      .rl-cells { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .rl-toggles { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<header id="siteHeader" class="topbar">
+  <a href="index.html" class="brand"><div class="brand-dot"></div>BLACK<b>STROKE</b></a>
+  <nav class="nav-pills">
+    <a href="index.html" >Home</a>
+    <a href="#roster">Roster</a>
+    <a href="#campaigns">CTFs</a>
+    <a href="https://github.com/team-blackstroke" target="_blank" rel="noopener">GitHub</a>
+    <a href="learn.html">Learn</a>
+        <a href="tools.html">CTF TOOLS</a>
+      <a href="labs.html">LABS</a> <a href="netlab.html">NETLAB</a>
+<a href="redlab.html" class="active" aria-current="page">REDLAB</a>
+  </nav>
+  <div class="nav-right">
+    <select id="themeSelect" class="theme-sel" title="Switch Theme">
+      <option value="crimson">Crimson</option>
+      <option value="gold">Blood Gold</option>
+      <option value="obsidian">Obsidian</option>
+      <option value="violet">Ash Violet</option>
+    </select>
+    <a href="compiler.html" class="compiler-cta">STUDIO</a>
+  </div>
+</header>
+
+  <main id="rl-root" data-mp="labs">
+    <div class="rl-top">
+      <span class="rl-badge"><i></i>REDLAB v2</span>
+      <div class="rl-tabs-lab" id="rl-lab-tabs">
+        <button type="button" class="rl-btn on" data-lab="supply">1. Supply Chain</button>
+        <button type="button" class="rl-btn" data-lab="cloud">2. Cloud IAM</button>
+        <button type="button" class="rl-btn" data-lab="mem">3. Stack Memory</button>
+        <button type="button" class="rl-btn" data-lab="k8s">4. K8s Escape</button>
+        <button type="button" class="rl-btn" data-lab="api">5. API / JWT</button>
+      </div>
+      <span class="rl-sp"></span>
+      <button type="button" class="rl-btn info" id="rl-jump-dir">Browse 78 Commands</button>
+    </div>
+
+    <div class="rl-mpanes">
+      <button type="button" class="rl-mpane-btn on" data-mp="labs">5 New Labs</button>
+      <button type="button" class="rl-mpane-btn" data-mp="term">Terminal (78 Cmds)</button>
+      <button type="button" class="rl-mpane-btn" data-mp="dir">Browse All 78</button>
+    </div>
+
+    <div class="rl-main">
+      <!-- LEFT: 5 COMPLETELY NEW INTERACTIVE LABS -->
+      <section class="rl-pane" id="rl-pane-lab">
+        <div class="rl-phdr">
+          <span id="rl-lab-title">LAB 1 — CI/CD Supply Chain &amp; GitOps Audit</span>
+          <span id="rl-lab-tag" class="rl-pill warn">NEW MODULE</span>
+        </div>
+        <div class="rl-pbody" id="rl-lab-body"></div>
+      </section>
+
+      <!-- RIGHT: REAL 78-COMMAND TERMINAL + DIRECTORY -->
+      <section class="rl-pane" id="rl-pane-term">
+        <div class="rl-phdr">
+          <span>COMMAND TERMINAL — <span id="rl-cmd-count">78</span> COMMANDS LOADED</span>
+          <div style="display:inline-flex;gap:4px">
+            <button type="button" class="rl-btn on" id="rl-v-term" style="height:24px;padding:0 8px">Console</button>
+            <button type="button" class="rl-btn" id="rl-v-dir" style="height:24px;padding:0 8px">Browse All 78</button>
+            <button type="button" class="rl-btn" id="rl-t-clear" style="height:24px;padding:0 8px">Clear</button>
+          </div>
+        </div>
+        <div class="rl-catbar" id="rl-catbar"></div>
+
+        <div id="rl-term-view">
+          <div class="rl-out" id="rl-out" role="log" aria-live="polite"></div>
+          <form class="rl-inwrap" id="rl-form" autocomplete="off">
+            <div id="rl-ac"></div>
+            <span class="rl-prm">CMD&gt;</span>
+            <input id="rl-cmd-inp" type="text" placeholder="Type any command (nmap, docker, kubectl, checksec, list, search dns, quiz)..." spellcheck="false" />
+            <button type="submit" class="rl-btn info" style="height:28px">Explain</button>
+          </form>
+        </div>
+
+        <div id="rl-dir-view">
+          <input id="rl-dir-filter" class="rl-inp" type="text" placeholder="Filter 78 commands by name, flag, or purpose (e.g. dns, jwt, memory, k8s, logs)..." />
+          <div class="rl-dgrid" id="rl-dgrid"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="rl-foot">
+      <span>100% offline client-side security lab &amp; CLI reference — zero network traffic · Type <b>list</b> for all 78 commands · <b>compare a b</b> · <b>quiz</b></span>
+      <span>5 unique engineering labs (zero overlap with labs.html)</span>
+    </div>
+  </main>
+
+  <div id="rl-toast"></div>
+
+  <script id="rl2-js">
+  (function () {
+    "use strict";
+
+    /* ===== 78 SECURITY / OS / NETWORK / CLOUD / FORENSICS / BINARY COMMANDS ===== */
+    var CMDS = [
+      /* Recon & OSINT (9) */
+      { n:"whois", c:"Recon", r:"Low (Passive)", d:"Queries domain registration, registrar, creation/expiry dates, and authoritative nameservers.", s:"whois target.lab", f:[["-H","Hide legal disclaimer boilerplate"],["-h","Query a specific WHOIS server"],["--verbose","Show full query metadata"]], b:"Passive external lookup; rarely alerts target hosts.", o:"Domain Name: TARGET.LAB\nRegistrar: Example Registrar Ltd.\nName Server: ns1.target.lab\nStatus: clientTransferProhibited" },
+      { n:"dig", c:"Recon", r:"Low", d:"Performs detailed DNS record lookups (A, AAAA, MX, TXT, NS, CNAME, SOA) and shows TTL values.", s:"dig target.lab TXT +short", f:[["+short","Compact output with answers only"],["TXT","Query SPF/DMARC/verification TXT records"],["MX","Check mail exchanger records"],["@8.8.8.8","Query a specific DNS resolver"]], b:"Bulk AXFR or high-volume DNS bursts flag DNS monitoring.", o:"target.lab. 300 IN A 10.10.20.14\n\"v=spf1 include:_spf.target.lab -all\"" },
+      { n:"nslookup", c:"Recon", r:"Low", d:"Cross-platform Windows/Linux utility for forward and reverse DNS queries.", s:"nslookup target.lab 10.10.0.2", f:[["-type=mx","Inspect mail server records"],["-type=ns","Show authoritative nameservers"],["-debug","Display packet-level DNS flags"]], b:"Logged in DNS query telemetry if targeting internal domains.", o:"Server: dns.local\nAddress: 10.10.0.2#53\nName: target.lab\nAddress: 10.10.20.14" },
+      { n:"host", c:"Recon", r:"Low", d:"Lightweight DNS utility for quick forward hostname-to-IP and reverse PTR lookups.", s:"host -t ns target.lab", f:[["-t","Specify record type (a, mx, txt, ns)"],["-a","Request detailed DNS record info"],["-l","Attempt zone listing where allowed"]], b:"Similar footprint to dig; zone transfers alert DNS servers.", o:"target.lab name server ns1.target.lab.\ntarget.lab has address 10.10.20.14" },
+      { n:"amass", c:"Recon", r:"Low-Med", d:"Maps external attack surfaces and discovers subdomains using passive OSINT sources and ASN data.", s:"amass enum -passive -d target.lab", f:[["-passive","Use only public APIs/CT logs (no direct probing)"],["-d","Specify root domain scope"],["-o","Write discovered hosts to a file"],["-active","Include TLS cert checks (noisier)"]], b:"Passive mode avoids target logs; active mode triggers DNS/TLS hits.", o:"portal.target.lab\napi-dev.target.lab\nstatus.target.lab" },
+      { n:"subfinder", c:"Recon", r:"Low (Passive)", d:"Fast passive subdomain discovery tool pulling from certificate transparency and public feeds.", s:"subfinder -d target.lab -silent", f:[["-d","Target root domain"],["-silent","Output only subdomain lines for piping"],["-o","Save results to text file"],["-all","Query all configured passive sources"]], b:"Passive queries hit third-party datasets, not the target host.", o:"auth.target.lab\nbilling.target.lab\nci.target.lab" },
+      { n:"theharvester", c:"Recon", r:"Low (Passive)", d:"Collects publicly indexed emails, hosts, and employee mentions across search engines and CT logs.", s:"theHarvester -d target.lab -b crtsh", f:[["-d","Domain to inventory"],["-b","Data source (crtsh, bing, dnsdumpster)"],["-l","Limit number of results"],["-f","Export HTML/JSON report"]], b:"Highlights public exposure risk; defend by limiting metadata leaks.", o:"[*] Searching crtsh...\n[+] Hosts found: 4\nci.target.lab\ndocs.target.lab" },
+      { n:"shodan", c:"Recon", r:"Low (Passive)", d:"CLI client to search Shodan's indexed database of public banners, certificates, and open ports.", s:"shodan search 'hostname:target.lab'", f:[["search","Query indexed devices/banners"],["host","Fetch full service history for one IP"],["myip","Print your current public IP"]], b:"Zero packets hit target; defenders audit own assets with Shodan too.", o:"198.51.100.12  443  nginx/1.24  portal.target.lab" },
+      { n:"exiftool", c:"Recon", r:"None (Local)", d:"Reads, analyzes, and strips hidden metadata (GPS, camera, author, software) from images and PDFs.", s:"exiftool -all= sample.jpg", f:[["-all=","Strip all embedded metadata safely"],["-a","Show duplicate tags too"],["-r","Scan a directory recursively"],["-j","Export metadata as JSON"]], b:"Used defensively to scrub internal usernames/paths before publishing files.", o:"Author: j.carter\nSoftware: LibreOffice 7.6\nGPS Position: 24 deg 54' N" },
+
+      /* Network & Scanning (10) */
+      { n:"nmap", c:"Network", r:"Med-High", d:"Standard network discovery tool for port scanning, service/version fingerprinting, and OS checks.", s:"nmap -sV -p 22,80,443 10.10.20.14", f:[["-sV","Detect service banner & version"],["-sC","Run safe default NSE scripts"],["-p","Restrict scan to specific ports"],["-T2","Polite timing to reduce load"],["-Pn","Skip ICMP host discovery check"]], b:"IDS/IPS detect port sweeps rapidly; watch firewall drop spikes.", o:"PORT    STATE SERVICE VERSION\n22/tcp  open  ssh     OpenSSH 9.6\n80/tcp  open  http    nginx 1.24\n443/tcp open  https   nginx 1.24" },
+      { n:"masscan", c:"Network", r:"High (Noisy)", d:"Asynchronous high-speed TCP port scanner optimized for wide authorized network inventory.", s:"masscan 10.10.0.0/24 -p80,443 --rate 500", f:[["-p","Ports or ranges to probe"],["--rate","Packets per second cap"],["-oG","Greppable output format"]], b:"Very loud; immediately trips rate-limiters, WAFs, and SOC alerts.", o:"Discovered open port 443/tcp on 10.10.0.14\nDiscovered open port 80/tcp on 10.10.0.21" },
+      { n:"rustscan", c:"Network", r:"Med-High", d:"Fast initial TCP port finder designed to hand discovered open ports directly into nmap.", s:"rustscan -a 10.10.20.14 -- -sV", f:[["-a","Target IP/host"],["-b","Batch size (lower = gentler)"],["-t","Timeout in milliseconds"],["--","Pass extra flags to nmap"]], b:"High burst rate alerts IDS unless throttled via batch/ulimit.", o:"Open 10.10.20.14:22\nOpen 10.10.20.14:443\n[~] Starting nmap with -sV..." },
+      { n:"ping", c:"Network", r:"Low", d:"Sends ICMP Echo Requests to verify reachability, packet loss, and round-trip latency.", s:"ping -c 4 10.10.20.14", f:[["-c","Count of packets (Linux/macOS)"],["-n","Count of packets (Windows)"],["-i","Interval between probes in sec"],["-W","Timeout per reply"]], b:"Many cloud firewalls block ICMP; timeout doesn't prove host is offline.", o:"64 bytes from 10.10.20.14: icmp_seq=1 ttl=63 time=1.42 ms\n4 transmitted, 4 received, 0% packet loss" },
+      { n:"traceroute", c:"Network", r:"Low", d:"Reveals each router hop along the path to a target using incrementing IP TTL values (Windows: tracert).", s:"traceroute -n 10.10.20.14", f:[["-n","Show raw IPs without slow DNS lookup"],["-T","Use TCP probes instead of UDP"],["-m","Maximum hop count"]], b:"Useful for diagnosing asymmetric routes and egress firewalls.", o:"1  10.8.0.1    0.9 ms\n2  10.10.0.1   1.6 ms\n3  10.10.20.14 2.1 ms" },
+      { n:"netstat", c:"Network", r:"None (Local)", d:"Displays listening ports, active TCP/UDP connections, PIDs, and kernel routing tables.", s:"netstat -tulnp", f:[["-t / -u","Filter TCP or UDP sockets"],["-l","Show only listening sockets"],["-n","Numeric IPs/ports (fast)"],["-p","Show owning process PID (Linux)"]], b:"Essential baseline check to spot rogue listeners during triage.", o:"Proto Local Address   Foreign Address State  PID/Program\ntcp   0.0.0.0:22      0.0.0.0:*       LISTEN 612/sshd\ntcp   127.0.0.1:5432  0.0.0.0:*       LISTEN 804/postgres" },
+      { n:"ss", c:"Network", r:"None (Local)", d:"Modern, faster Linux replacement for netstat showing detailed TCP state and socket buffers.", s:"ss -tulpn", f:[["-t / -u","TCP or UDP only"],["-l","Listening sockets"],["-p","Owning process name/PID"],["-n","Skip DNS/service name resolution"]], b:"Preferred in Linux incident response for checking bound services.", o:"LISTEN 0 128 0.0.0.0:443 0.0.0.0:* users:((\"nginx\",pid=920))" },
+      { n:"ip", c:"Network", r:"None (Local)", d:"Linux iproute2 tool replacing ifconfig/route/arp for interfaces, addresses, routes, and neighbors.", s:"ip -brief addr show", f:[["addr show","List IPv4/IPv6 addresses"],["route show","Inspect kernel routing table"],["neigh show","Display Layer-2 ARP cache"],["-brief","Compact readable columns"]], b:"Checks dual-homed hosts, VLANs, and container bridge networks.", o:"eth0  UP  10.10.20.14/24\ndocker0 UP 172.17.0.1/16" },
+      { n:"arp", c:"Network", r:"None (Local)", d:"Views and manages the local ARP cache mapping LAN IPv4 addresses to hardware MAC addresses.", s:"arp -a", f:[["-a","Print all neighbor entries"],["-n","Numeric IP display"],["-d","Delete a stale/spoofed entry"]], b:"Duplicate MACs for different IPs signal possible ARP spoofing.", o:"? (10.10.20.1) at 00:1a:2b:3c:4d:01 [ether] on eth0" },
+      { n:"nc", c:"Network", r:"Low-Med", d:"Netcat utility for raw TCP/UDP connectivity checks, port testing, and service banner inspection.", s:"nc -zv 10.10.20.14 22 80 443", f:[["-z","Zero-I/O scan mode (test port only)"],["-v","Verbose status output"],["-n","Skip DNS resolution"],["-u","Use UDP instead of TCP"]], b:"Auditors use -zv for firewall verification; watch unexpected outbound nc.", o:"Connection to 10.10.20.14 22 port [tcp/ssh] succeeded!" },
+
+      /* Traffic & Packet Analysis (6) */
+      { n:"tcpdump", c:"Traffic", r:"None (Passive)", d:"Lightweight CLI packet sniffer using BPF filters to capture and inspect live network frames.", s:"tcpdump -i eth0 port 443 -c 20 -n", f:[["-i","Interface to sniff (eth0, any)"],["-c","Stop after N packets"],["-w","Write raw .pcap for Wireshark"],["-n","Disable DNS/port resolution"]], b:"Core Blue Team tool for capturing suspicious beacons or exfil flows.", o:"07:12:04.11 IP 10.10.20.14.51022 > 198.51.100.8.443: Flags [S]" },
+      { n:"tshark", c:"Traffic", r:"None (Passive)", d:"Terminal version of Wireshark for deep protocol dissection and scripted .pcap analysis.", s:"tshark -r cap.pcap -Y 'http.request' -T fields -e http.host -e http.request.uri", f:[["-r","Read offline pcap file"],["-Y","Apply Wireshark display filter"],["-T fields","Extract selected columns cleanly"],["-e","Field name to output"]], b:"Ideal for fast IOC extraction from large packet captures.", o:"portal.target.lab\t/api/v1/profile" },
+      { n:"mtr", c:"Traffic", r:"Low", d:"Combines ping and traceroute in real time to reveal packet loss and jitter per network hop.", s:"mtr -rwc 5 10.10.20.14", f:[["-r","Report mode (non-interactive)"],["-w","Wide output showing full hostnames"],["-c","Probe count per hop"]], b:"Great for distinguishing firewall drops from ISP routing jitter.", o:"HOST: lab-gw     Loss% Snt Avg\n1.|-- 10.8.0.1    0.0%  5  0.8ms\n2.|-- 10.10.20.14 0.0%  5  2.1ms" },
+      { n:"iperf3", c:"Traffic", r:"Low", d:"Measures maximum TCP/UDP bandwidth, jitter, and packet loss between two authorized endpoints.", s:"iperf3 -c 10.10.20.14 -t 5", f:[["-s","Run server listener"],["-c","Connect client to server IP"],["-t","Test duration in seconds"],["-u","Test UDP throughput & jitter"]], b:"Network ops use it to validate VPN/MTU bottlenecks.", o:"[  5] 0.00-5.00 sec  520 MBytes  872 Mbits/sec  sender" },
+      { n:"socat", c:"Traffic", r:"Low-Med", d:"General-purpose bidirectional relay connecting TCP, TLS, UNIX sockets, files, and serial devices.", s:"socat -v TCP4-LISTEN:8080,fork TCP4:127.0.0.1:8000", f:[["-v","Print forwarded traffic verbosely"],["-d -d","Increase debug diagnostics"],["TCP4-LISTEN","Bind local relay port"],["OPENSSL","Wrap traffic in TLS"]], b:"Often used in lab debugging; EDR monitors unexpected relay binaries.", o:"socat[2214] N listening on AF=2 0.0.0.0:8080" },
+      { n:"route", c:"Traffic", r:"None (Local)", d:"Legacy utility displaying or editing kernel IP routing tables across Linux and Windows.", s:"route -n", f:[["-n","Show numeric IPs (Linux)"],["print","Show routes (Windows)"],["add / del","Modify static route entries"]], b:"Verify unintended gateways or split-tunnel VPN leaks.", o:"Destination  Gateway   Genmask       Iface\n0.0.0.0      10.8.0.1  0.0.0.0       eth0" },
+
+      /* Web & API Testing (9) */
+      { n:"curl", c:"Web/API", r:"Low", d:"Versatile CLI HTTP/HTTPS client to inspect response headers, TLS handshakes, cookies, and APIs.", s:"curl -sI https://portal.target.lab", f:[["-I","Fetch response headers only (HEAD)"],["-i","Include headers with body"],["-s","Silent progress bar"],["-H","Add custom request header"],["-X","Specify HTTP verb (GET/POST/PUT)"]], b:"Essential for verifying CSP, HSTS, CORS, and JWT API headers.", o:"HTTP/2 200\ncontent-security-policy: default-src 'self'\nstrict-transport-security: max-age=31536000" },
+      { n:"httpie", c:"Web/API", r:"Low", d:"Human-friendly HTTP client ('http' command) with colorized JSON formatting for REST API checks.", s:"http GET https://api.target.lab/health", f:[["--headers","Show response headers only"],["--verify=yes","Enforce TLS certificate checks"],["--json","Force JSON payload encoding"]], b:"Makes testing auth headers and JSON schemas clean and readable.", o:"HTTP/1.1 200 OK\n{\"status\": \"ok\", \"version\": \"2.4\"}" },
+      { n:"nikto", c:"Web/API", r:"High (Noisy)", d:"Baseline web server scanner detecting outdated software, missing headers, and default files.", s:"nikto -h https://portal.target.lab -Tuning 2", f:[["-h","Target base URL/host"],["-Tuning","Limit test categories (e.g., 2=misconfig)"],["-o","Export scan report"]], b:"Very noisy User-Agent/URL signatures; always spotted by WAF logs.", o:"+ Missing X-Frame-Options header\n+ Strict-Transport-Security not configured" },
+      { n:"ffuf", c:"Web/API", r:"Med-High", d:"Fast HTTP fuzzer for discovering hidden routes, virtual hosts, and API parameters in authorized scopes.", s:"ffuf -u https://target.lab/FUZZ -w words.txt -mc 200,403", f:[["-u","URL containing FUZZ keyword"],["-w","Wordlist file path"],["-mc","Match specific HTTP status codes"],["-rate","Limit requests per second"]], b:"High request spikes flag rate limits & 404 anomaly alerts.", o:"status  [Status: 200, Size: 182]\nmetrics [Status: 403, Size: 146]" },
+      { n:"gobuster", c:"Web/API", r:"Med-High", d:"Brute-forces web paths, DNS subdomains, and cloud bucket names against an authorized target.", s:"gobuster dir -u https://target.lab -w common.txt -t 10", f:[["dir / dns","Select directory or DNS mode"],["-t","Concurrent worker threads"],["-x","Append file extensions (json,txt)"],["-s","Status codes to report"]], b:"Defenders block bursty enumeration via WAF bot/rate controls.", o:"/assets  (Status: 301)\n/health  (Status: 200)" },
+      { n:"feroxbuster", c:"Web/API", r:"Med-High", d:"Recursive content discovery scanner that auto-filters soft-404 responses during web audits.", s:"feroxbuster -u https://target.lab --rate-limit 20 --depth 2", f:[["--depth","Max recursion folder depth"],["--rate-limit","Throttle requests/sec"],["--auto-tune","Back off on WAF 429/503"]], b:"Use --rate-limit carefully during authorized staging assessments.", o:"200 GET  https://target.lab/robots.txt\n403 GET  https://target.lab/admin/" },
+      { n:"whatweb", c:"Web/API", r:"Low", d:"Identifies web frameworks, CMS versions, JS libraries, and reverse proxies from HTTP responses.", s:"whatweb -a 1 https://portal.target.lab", f:[["-a 1","Stealth passive single-request check"],["-v","Detailed plugin breakdown"],["--log-json","Save structured fingerprint data"]], b:"Helps defenders track forgotten legacy frameworks/plugins.", o:"https://portal.target.lab [200 OK] HTTPServer[nginx/1.24], Bootstrap" },
+      { n:"sqlmap", c:"Web/API", r:"High (Noisy)", d:"Automated SQL injection assessment utility for verifying parameterized query controls in lab/authorized tests.", s:"sqlmap -u 'http://lab.local/item?id=1' --batch --level=1", f:[["-u","Target test URL"],["--batch","Use non-interactive defaults"],["--risk/--level","Scope depth of test checks"]], b:"Loud error/timing payloads trigger WAF SQLi signatures instantly.", o:"[INFO] testing parameter 'id' (authorized lab check)...\n[INFO] parameter appears parameterized / non-injectable" },
+      { n:"jq", c:"Web/API", r:"None (Local)", d:"Slice, filter, search, and pretty-print JSON logs, SBOMs, JWT payloads, and API responses.", s:"cat audit.json | jq '.findings[] | {id, severity}'", f:[["-r","Raw unquoted string output"],["-c","Compact single-line JSON"],["-e","Exit non-zero if result is null/false"],["keys","List top-level JSON object keys"]], b:"Indispensable for querying CloudTrail, Trivy, and Kubernetes JSON.", o:"{\n  \"id\": \"CVE-2026-1021\",\n  \"severity\": \"HIGH\"\n}" },
+
+      /* Linux Admin & Auditing (10) */
+      { n:"ls", c:"Linux", r:"None (Local)", d:"Lists files, symbolic links, ownership, timestamps, and octal/rwx permissions.", s:"ls -la /opt", f:[["-l","Long format (perms, owner, size)"],["-a","Include dotfiles (.env, .git)"],["-h","Human-readable sizes (K/M/G)"],["-t","Sort newest modified first"]], b:"Check -la for hidden config/token files and world-writable bits.", o:"drwxr-x--- 2 root app  4096 Dec 30 09:00 backup\n-rw------- 1 root root  214 Dec 30 08:11 .env" },
+      { n:"chmod", c:"Linux", r:"None (Local)", d:"Changes file/directory read, write, execute, SUID, SGID, and sticky-bit permissions.", s:"chmod 600 ~/.ssh/id_ed25519", f:[["600","Owner read/write only (keys/secrets)"],["750","Owner rwx, group rx, others none"],["-R","Apply recursively"],["+x","Make a script executable"]], b:"Never run chmod 777; audit cron scripts for overly wide perms.", o:"(no output on success — verify with ls -l)" },
+      { n:"chown", c:"Linux", r:"None (Local)", d:"Assigns user and group ownership of files and directories to enforce least privilege.", s:"chown root:app /opt/service/config.yaml", f:[["user:group","Set both owner and group"],["-R","Apply recursively"],["--from","Change only matching current owner"]], b:"Root-owned scheduled scripts prevent unprivileged modification.", o:"(updated owner to root:app — verify with stat)" },
+      { n:"find", c:"Linux", r:"None (Local)", d:"Recursively searches files by name, extension, permissions, SUID bit, owner, or modified time.", s:"find /var/log -name '*.log' -mtime -1 2>/dev/null", f:[["-name","Match filename glob pattern"],["-perm -4000","Locate SUID binaries for hardening"],["-writable","Files writable by current user"],["-mtime -1","Modified within last 24 hours"]], b:"Blue teams use -mtime and -perm checks to spot unexpected drops.", o:"/var/log/auth.log\n/var/log/nginx/access.log" },
+      { n:"grep", c:"Linux", r:"None (Local)", d:"Filters text streams and logs using literal strings or regular expressions.", s:"grep -rn 'API_KEY' ./src/", f:[["-r","Search directories recursively"],["-i","Case-insensitive match"],["-n","Print matching line numbers"],["-E","Extended regular expressions"],["-v","Invert match (exclude lines)"]], b:"Fast triage for leaked secrets, failed SSH logins, and IOC strings.", o:"./src/config.js:14:  // loaded from env API_KEY" },
+      { n:"awk", c:"Linux", r:"None (Local)", d:"Processes structured column-based text such as access logs, ps snapshots, and CSV reports.", s:"awk '{print $1}' access.log | sort | uniq -c | sort -nr | head", f:[["-F','","Use custom field delimiter"],["$1, $NF","First and last column references"],["NR","Current line number"],["BEGIN/END","Run setup or summary totals"]], b:"Top tool for summarizing top talker IPs or status codes fast.", o:"   1482 10.10.20.9\n     42 10.10.20.14" },
+      { n:"sed", c:"Linux", r:"None (Local)", d:"Non-interactive stream editor for regex substitution, line slicing, and log sanitization.", s:"sed -n '1,20p' /etc/nginx/nginx.conf", f:[["-n","Suppress automatic print (pair with p)"],["s/a/b/g","Global regex replacement"],["-i","Edit file in-place (back up first!)"],["-E","Extended regex syntax"]], b:"Quickly redact sensitive tokens before sharing incident logs.", o:"user www-data;\nworker_processes auto;" },
+      { n:"ps", c:"Linux", r:"None (Local)", d:"Snapshots active processes, PIDs, parent PIDs, CPU/MEM usage, and full command arguments.", s:"ps aux --forest", f:[["aux","All users, BSD format with cmdline"],["-ef","Full standard POSIX listing"],["--forest","Tree view showing parent-child spawn"]], b:"Spot suspicious child processes (e.g., web worker spawning shell).", o:"root     1  systemd\nwww-data 920  \\_ nginx: worker" },
+      { n:"lsof", c:"Linux", r:"None (Local)", d:"Lists open file descriptors, active network sockets, deleted-but-open binaries, and owners.", s:"lsof -i :443", f:[["-i","Filter network sockets or port"],["-p","Inspect files opened by PID"],["-u","Filter by username"],["+L1","Find deleted binaries still running"]], b:"Great IR tool for uncovering hidden sockets or fileless processes.", o:"nginx  920  www-data  6u  IPv4  TCP *:https (LISTEN)" },
+      { n:"sudo", c:"Linux", r:"Low-Med", d:"Runs an authorized command with elevated privileges per least-privilege rules in /etc/sudoers.", s:"sudo -l", f:[["-l","List allowed sudo commands for user"],["-u","Run as a specific non-root user"],["-k","Invalidate cached timestamp ticket"]], b:"Audit wildcard entries and monitor /var/log/auth.log for abuse.", o:"User ali may run on host:\n  (root) NOPASSWD: /usr/bin/systemctl restart nginx" },
+
+      /* Windows & Active Directory (8) */
+      { n:"whoami", c:"Win/AD", r:"None (Local)", d:"Prints active user identity, SID, group memberships, and Windows token privileges.", s:"whoami /all", f:[["/priv","List token privileges (e.g., SeDebug)"],["/groups","Show security group memberships"],["/fqdn","Display LDAP Distinguished Name"]], b:"First baseline command on both Windows & Linux triage.", o:"CORP\\j.carter   S-1-5-21-...-1104\nSeChangeNotifyPrivilege  Enabled" },
+      { n:"net", c:"Win/AD", r:"Low-Med", d:"Built-in Windows command for viewing local/domain users, groups, shares, and active sessions.", s:"net localgroup Administrators", f:[["user","List or inspect account details"],["localgroup","Audit local admin members"],["share","List exposed SMB shares"],["view","Browse advertised shares"]], b:"Repeated domain 'net group' calls trigger MDI/Event ID 4661/4799.", o:"Alias name  Administrators\nMembers:\n  Administrator\n  IT-Tier0" },
+      { n:"systeminfo", c:"Win/AD", r:"None (Local)", d:"Prints OS build, domain membership, hotfix patch levels, boot time, and Hyper-V status.", s:"systeminfo | findstr /B /C:\"OS\" /C:\"Hotfix\"", f:[["/S","Target remote system (authorized)"],["/FO CSV","Output structured CSV format"]], b:"Quickly exposes unpatched OS builds or missing KB hotfixes.", o:"OS Name: Microsoft Windows 11 Pro\nOS Version: 10.0.22631\nHotfix(s): 8 Hotfix(s) Installed" },
+      { n:"tasklist", c:"Win/AD", r:"None (Local)", d:"Lists running Windows processes, PIDs, memory consumption, services, and loaded DLLs.", s:"tasklist /svc", f:[["/svc","Show hosted services per svchost"],["/m","List loaded DLL modules"],["/v","Verbose window title & user info"]], b:"Fast Defender/IR check when GUI Task Manager is unavailable.", o:"svchost.exe  1140  Dnscache, NlaSvc\nlsass.exe     812  KeyIso, SamSs" },
+      { n:"sc", c:"Win/AD", r:"Low", d:"Service Control manager CLI to inspect Windows service states, start modes, and executable paths.", s:"sc qc Spooler", f:[["query","Show running/stopped status"],["qc","Display config, binary path & account"],["qfailure","Check recovery actions"]], b:"Auditors check qc paths for unquoted spaces or writable folders.", o:"SERVICE_NAME: Spooler\nBINARY_PATH_NAME: C:\\WINDOWS\\System32\\spoolsv.exe\nSERVICE_START_NAME: LocalSystem" },
+      { n:"schtasks", c:"Win/AD", r:"Low", d:"Displays and audits Windows scheduled tasks for persistence hygiene and ownership.", s:"schtasks /query /fo TABLE /v", f:[["/query","List existing scheduled tasks"],["/fo CSV","Export cleanly for SIEM triage"],["/tn","Inspect one named task"]], b:"Event ID 4698 logs new scheduled task creation in Security log.", o:"TaskName: \\BackupNightly   Status: Ready   Run As: SYSTEM" },
+      { n:"icacls", c:"Win/AD", r:"Low", d:"Reads or hardens NTFS Access Control Lists on Windows files, service binaries, and shares.", s:"icacls C:\\Apps\\service.exe", f:[["/inheritance:r","Disable inherited weak ACEs"],["/grant","Add explicit scoped permission"],["/remove","Strip overly broad user rights"]], b:"Fixes weak write permissions on folders holding privileged executables.", o:"C:\\Apps\\service.exe NT AUTHORITY\\SYSTEM:(F)\n                    BUILTIN\\Users:(RX)" },
+      { n:"wevtutil", c:"Win/AD", r:"None (Local)", d:"Queries, filters, exports, and inspects Windows Security, PowerShell, and Sysmon event logs.", s:"wevtutil qe Security /c:5 /rd:true /f:text", f:[["qe","Query events from log channel"],["/c:N","Limit count of returned events"],["/q:","XPath filter (e.g., EventID=4625)"],["epl","Export log channel to .evtx"]], b:"Core Windows DFIR command for checking failed logins & log clears.", o:"Event[0]: EventID 4625 (Failed Logon) - LogonType 3" },
+
+      /* Cloud, Containers & CI/CD (8) */
+      { n:"docker", c:"Cloud/K8s", r:"Low", d:"Manages and inspects container images, mounts, networks, privileges, and running containers.", s:"docker inspect --format '{{.HostConfig.Privileged}}' web-app", f:[["ps -a","List all containers"],["inspect","Dump full JSON security config"],["history","Inspect image build layers"],["logs","Read container stdout/stderr"]], b:"Check privileged flags, root users, and /var/run/docker.sock mounts.", o:"false" },
+      { n:"kubectl", c:"Cloud/K8s", r:"Low", d:"Interacts with Kubernetes clusters to audit pods, RBAC roles, secrets, and NetworkPolicies.", s:"kubectl auth can-i --list -n prod", f:[["get pods -A","List pods in every namespace"],["auth can-i","Check RBAC effective permissions"],["describe","Inspect mounts, events, serviceAccount"],["logs","Stream pod container logs"]], b:"Audit Kubernetes API logs for wildcard secrets/exec RBAC roles.", o:"Resources   Verbs\npods        [get list watch]\nsecrets     []" },
+      { n:"trivy", c:"Cloud/K8s", r:"None (Local)", d:"All-in-one scanner finding CVEs, misconfigurations, and leaked secrets across images, repos, and IaC.", s:"trivy image --severity HIGH,CRITICAL nginx:1.25", f:[["image","Scan container image layers"],["fs","Scan local project & lockfiles"],["config","Audit Dockerfile/Terraform/K8s YAML"],["--exit-code 1","Fail CI gate on findings"]], b:"Runs cleanly inside GitHub Actions to block vulnerable builds.", o:"nginx:1.25 (debian 12)  Total: 0 CRITICAL, 2 HIGH" },
+      { n:"syft", c:"Cloud/K8s", r:"None (Local)", d:"Generates structured Software Bills of Materials (SBOMs) in CycloneDX or SPDX format.", s:"syft alpine:3.20 -o cyclonedx-json", f:[["-o","Output format (table, spdx, cyclonedx)"],["dir:.","Scan a local source directory"],["--file","Save SBOM artifact"]], b:"Critical for supply-chain visibility when new library CVEs drop.", o:"NAME       VERSION  TYPE\nopenssl    3.3.1    apk\nbusybox    1.36.1   apk" },
+      { n:"grype", c:"Cloud/K8s", r:"None (Local)", d:"Vulnerability scanner that matches Syft SBOMs or container images against live CVE feeds.", s:"grype sbom:./sbom.json --only-fixed", f:[["sbom:","Consume an existing SBOM file"],["--only-fixed","Show vulns with available patches"],["--fail-on","Fail CI above severity threshold"]], b:"Pair Syft + Grype to audit releases without re-pulling prod images.", o:"NAME     INSTALLED  FIXED-IN  SEVERITY\nopenssl  3.0.7      3.0.14    High" },
+      { n:"cosign", c:"Cloud/K8s", r:"None (Local)", d:"Signs and cryptographically verifies OCI container images and SBOM attestations (Sigstore).", s:"cosign verify ghcr.io/org/app@sha256:abc...", f:[["sign","Attach cryptographic signature"],["verify","Verify digest signature in admission"],["attest","Sign attached SBOM provenance"]], b:"Blocks unsigned or tampered registry tags before cluster deploy.", o:"Verified OK — certificate identity matched CI workflow." },
+      { n:"gitleaks", c:"Cloud/K8s", r:"None (Local)", d:"Scans Git commit history and working directories for leaked API keys, tokens, and private keys.", s:"gitleaks detect --source . --verbose", f:[["detect","Scan full repo git history"],["protect","Scan staged pre-commit diff only"],["--redact","Mask secret values in CI output"]], b:"Prevents accidental AWS/GitHub secret commits before push.", o:"no leaks found (scanned 42 commits in 0.4s)" },
+      { n:"aws", c:"Cloud/K8s", r:"Low", d:"Official AWS CLI to inspect IAM roles, bucket ACLs, IMDS requirements, and CloudTrail trails.", s:"aws sts get-caller-identity", f:[["iam","Inspect users, roles, attached policies"],["s3api","Check bucket public-access blocks"],["ec2","Audit security groups & IMDSv2"],["cloudtrail","Verify centralized logging status"]], b:"Every AWS CLI call is logged as an API event in CloudTrail.", o:"{\"Account\": \"111122223333\", \"Arn\": \"arn:aws:iam::111122223333:role/AuditRO\"}" },
+
+      /* Forensics & IR (7) */
+      { n:"strings", c:"Forensics", r:"None (Local)", d:"Extracts printable ASCII/Unicode text embedded inside binaries, firmware, or memory dumps.", s:"strings -n 6 suspicious.bin | head -n 20", f:[["-n N","Minimum character run length"],["-e l","Include 16-bit little-endian Unicode"],["-t x","Print hex file offset alongside text"]], b:"Quick first pass revealing URLs, debug paths, or format strings.", o:"/lib64/ld-linux-x86-64.so.2\nError: invalid signature" },
+      { n:"file", c:"Forensics", r:"None (Local)", d:"Detects true file type by reading magic bytes rather than trusting the filename extension.", s:"file invoice.pdf.bin", f:[["-i","Output MIME type string"],["-z","Peek inside compressed files"],["-b","Brief output without filename prefix"]], b:"Instantly catches executables disguised as PDFs or images.", o:"invoice.pdf.bin: ELF 64-bit LSB pie executable, x86-64" },
+      { n:"stat", c:"Forensics", r:"None (Local)", d:"Displays inode number, link count, UID/GID, octal perms, and full MACB timestamps.", s:"stat /etc/crontab", f:[["-c %a","Print octal permissions only (e.g., 644)"],["-L","Dereference symlinks"],["-t","Terse single-line output"]], b:"Checks Modify vs Change time discrepancies during timeline triage.", o:"Access: 0644/-rw-r--r--  Uid: 0/root\nModify: 2026-12-28 11:02:14" },
+      { n:"hexdump", c:"Forensics", r:"None (Local)", d:"Displays raw bytes of any binary or file in hexadecimal alongside printable ASCII.", s:"hexdump -C sample.bin | head -n 4", f:[["-C","Canonical hex + ASCII columns"],["-n N","Dump only first N bytes"],["-s N","Skip starting byte offset"]], b:"Verify magic headers (PNG 89504E47, ELF 7F454C46, ZIP 504B0304).", o:"00000000  7f 45 4c 46 02 01 01 00  |.ELF....|" },
+      { n:"xxd", c:"Forensics", r:"None (Local)", d:"Creates formatted hex dumps and can reverse edited dumps back into binary form.", s:"xxd -l 32 sample.bin", f:[["-l N","Stop after N bytes"],["-r","Reverse hex dump back to binary"],["-p","Continuous plain hex stream"],["-s N","Seek to byte offset"]], b:"Useful for inspecting steganography trailers and file headers.", o:"00000000: 8950 4e47 0d0a 1a0a 0000 000d  .PNG........" },
+      { n:"volatility3", c:"Forensics", r:"None (Offline)", d:"Memory forensics framework analyzing RAM dumps for hidden processes, sockets, and injected code.", s:"vol -f memory.raw windows.pslist", f:[["-f","Memory dump image file"],["windows.pslist","List active processes in RAM"],["windows.netscan","Recover network connections"],["linux.bash","Inspect bash history in memory"]], b:"Crucial for incident response against fileless in-memory threats.", o:"PID   PPID  ImageFileName   CreateTime\n4     0     System          2026-12-30 06:00" },
+      { n:"journalctl", c:"Forensics", r:"None (Local)", d:"Queries structured systemd journal logs across kernel, SSH, cron, and app services.", s:"journalctl -u ssh --since '24 hours ago'", f:[["-u","Filter by systemd service unit"],["--since","Relative or absolute start time"],["-p err","Show errors & higher priority"],["-f","Follow live log tail"]], b:"Primary Linux log timeline command alongside /var/log/auth.log.", o:"Dec 31 06:40:12 web01 sshd[811]: Accepted publickey for ops" },
+
+      /* Crypto, Encoding & Integrity (6) */
+      { n:"openssl", c:"Crypto", r:"None (Local)", d:"Swiss-army toolkit for TLS certs, cipher checks, CSRs, HMAC digests, and key inspection.", s:"openssl s_client -connect portal.target.lab:443 </dev/null", f:[["s_client","Inspect live TLS cert chain & protocol"],["x509 -text","Decode PEM certificate details"],["dgst -sha256","Compute SHA-256 / HMAC digest"],["rand -hex 32","Generate CSPRNG random secrets"]], b:"Check cert expiry, SAN hosts, and weak TLS 1.0/1.1 configs.", o:"subject=CN=portal.target.lab\nProtocol: TLSv1.3  Cipher: TLS_AES_256_GCM_SHA384" },
+      { n:"sha256sum", c:"Crypto", r:"None (Local)", d:"Computes and verifies SHA-256 cryptographic hashes for downloads, forensic evidence, and integrity.", s:"sha256sum -c SHA256SUMS", f:[["-c","Verify files against checksum manifest"],["--ignore-missing","Check only files present locally"]], b:"Store known-good hashes offline to verify forensic images.", o:"release.tar.gz: OK" },
+      { n:"md5sum", c:"Crypto", r:"None (Local)", d:"Legacy 128-bit digest tool (collision-broken for security; only for quick non-security diffing).", s:"md5sum file.bin", f:[["-c","Verify listed legacy checksums"]], b:"Prefer sha256sum for signatures, integrity, or evidence hashing.", o:"d41d8cd98f00b204e9800998ecf8427e  empty.txt" },
+      { n:"base64", c:"Crypto", r:"None (Local)", d:"Encodes binary/text to printable ASCII or decodes Base64 strings (NOT encryption!).", s:"echo 'UmVkTGFi' | base64 -d", f:[["-d","Decode Base64 back to raw bytes"],["-w 0","Disable line wrapping in output"]], b:"Never treat Base64 as confidentiality; always decode suspicious flags.", o:"RedLab" },
+      { n:"ssh", c:"Crypto", r:"Low", d:"Encrypted remote terminal login, key-based authentication, and secure jump-host tunneling.", s:"ssh -i ~/.ssh/id_ed25519 ops@10.10.20.14", f:[["-i","Specify private key file"],["-p","Non-default SSH port"],["-J","Jump through bastion host"],["-L","Forward local port safely over SSH"]], b:"Disable PasswordAuthentication and root login in sshd_config.", o:"Welcome to Ubuntu 24.04 LTS (ops@10.10.20.14)" },
+      { n:"ssh-keygen", c:"Crypto", r:"None (Local)", d:"Generates SSH key pairs (Ed25519 recommended) and inspects host key fingerprints.", s:"ssh-keygen -t ed25519 -C 'ali@blackstroke'", f:[["-t ed25519","Create modern fast curve key"],["-lf","Show SHA256 fingerprint of key file"],["-R","Remove rotated host from known_hosts"]], b:"Verify host fingerprints out-of-band to prevent MITM.", o:"SHA256:9xK2f... ali@blackstroke (ED25519)" },
+
+      /* Binary Analysis & Code Safety (5) */
+      { n:"objdump", c:"Binary", r:"None (Local)", d:"Disassembles compiled binaries and shows ELF sections, symbols, and Intel/AT&T assembly.", s:"objdump -d -M intel ./app | head -n 12", f:[["-d","Disassemble executable code sections"],["-M intel","Use readable Intel syntax"],["-h","List binary section headers"],["-T","Show dynamic symbol table"]], b:"Great for auditing compiled C functions and stack layout.", o:"0000000000001169 <check>:\n  1169: push rbp\n  116a: mov  rbp, rsp" },
+      { n:"readelf", c:"Binary", r:"None (Local)", d:"Inspects Linux ELF headers, program segments, dynamic libraries, and security hardening metadata.", s:"readelf -l ./app", f:[["-h","Main ELF header & entry address"],["-l","Program headers (GNU_STACK/RELRO)"],["-s","Symbol table entries"],["-d","Dynamic NEEDED library tags"]], b:"Confirm GNU_STACK is RW (non-executable) and RELRO is active.", o:"GNU_STACK  0x0  RW  (NX enabled — stack non-executable)" },
+      { n:"nm", c:"Binary", r:"None (Local)", d:"Lists function/variable symbols exported or imported inside ELF binaries and object files.", s:"nm -C ./app | grep ' T '", f:[["-C","Demangle C++ symbol names"],["-u","Show only undefined imports (e.g. strcpy)"],["-D","Inspect dynamic symbols (stripped)"]], b:"Quick check for unsafe imports like gets, strcpy, or sprintf.", o:"0000000000001169 T check\n                 U strcpy@GLIBC_2.2.5" },
+      { n:"checksec", c:"Binary", r:"None (Local)", d:"Audits compiled binary hardening mitigations: RELRO, Stack Canary, NX, PIE, and FORTIFY.", s:"checksec --file=./app", f:[["--file","Inspect a single ELF binary"],["--proc-all","Check running process mitigations"]], b:"Goal: Full RELRO, Canary found, NX enabled, PIE enabled.", o:"RELRO: Full | Stack: Canary found | NX: enabled | PIE: enabled" },
+      { n:"ldd", c:"Binary", r:"None (Local)", d:"Prints shared library (.so) dependencies resolved by the Linux dynamic linker.", s:"ldd ./app", f:[["-v","Show verbose library symbol versions"],["-u","List unused direct dependencies"]], b:"Never run ldd on untrusted binaries (use readelf -d instead).", o:"libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6" }
+    ];
+
+    var CATS = ["All", "Recon", "Network", "Traffic", "Web/API", "Linux", "Win/AD", "Cloud/K8s", "Forensics", "Crypto", "Binary"];
+    var ALIASES = { netcat:"nc", http:"httpie", tracert:"traceroute", vol:"volatility3", "theHarvester":"theharvester" };
+
+    /* ===== STATE FOR 5 NEW INTERACTIVE LABS ===== */
+    var S = {
+      lab: "supply",
+      cat: "All",
+      view: "term",
+      hist: [],
+      hIdx: -1,
+      supply: { pin:false, tok:false, sec:false, cosign:false, lock:false },
+      cloud:  { s3:false, imds:false, assume:false, kms:false, trail:false },
+      mem:    { input:"hello_world", fn:"strcpy", canary:true, nx:true, aslr:true, pie:true },
+      k8s:    { priv:false, nonroot:false, caps:false, sock:false, rofs:false, netpol:false },
+      api:    { jwtMode:"none", allowDto:false, hmac:false, jwtOut:"", massJson:'{"user":"ali","plan":"free","role":"admin"}', massOut:"", whOut:"" }
+    };
+
+    function $(id) { return document.getElementById(id); }
+    function esc(s) {
+      return String(s === undefined || s === null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+    var toastT = null;
+    function toast(msg) {
+      var t = $("rl-toast");
+      t.textContent = msg; t.classList.add("on");
+      clearTimeout(toastT);
+      toastT = setTimeout(function () { t.classList.remove("on"); }, 2000);
+    }
+
+    function copyText(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { toast("Copied: " + txt.slice(0, 32)); });
+      } else { toast("Select & copy manually"); }
+    }
+
+    /* ===== 5 BRAND-NEW LAB RENDERERS ===== */
+    function renderLab() {
+      document.querySelectorAll("#rl-lab-tabs .rl-btn").forEach(function (b) {
+        b.classList.toggle("on", b.getAttribute("data-lab") === S.lab);
+      });
+      var titles = {
+        supply: ["LAB 1 — CI/CD Supply Chain & GitOps Audit", "SUPPLY CHAIN"],
+        cloud:  ["LAB 2 — Cloud IAM & S3 Blast-Radius Graph", "CLOUD SECURITY"],
+        mem:    ["LAB 3 — C Memory Safety & Stack Frame Visualizer", "BINARY SAFETY"],
+        k8s:    ["LAB 4 — Container & Kubernetes Escape Hardening", "K8S HARDENING"],
+        api:    ["LAB 5 — API Logic, JWT & Webhook Trust Lab", "API SECURITY"]
+      };
+      $("rl-lab-title").textContent = titles[S.lab][0];
+      $("rl-lab-tag").textContent = titles[S.lab][1];
+
+      if (S.lab === "supply") renderSupply();
+      else if (S.lab === "cloud") renderCloud();
+      else if (S.lab === "mem") renderMem();
+      else if (S.lab === "k8s") renderK8s();
+      else renderApi();
+    }
+
+    function toggleGridHtml(items, store) {
+      return '<div class="rl-toggles">' + items.map(function (it) {
+        var on = !!store[it.k];
+        return '<button type="button" class="rl-tog' + (on ? " on" : "") + '" data-tk="' + it.k + '">' +
+               '<span class="rl-tog-sw">' + (on ? "OK" : "!") + '</span>' +
+               '<span><b>' + esc(it.t) + '</b>' + esc(it.d) + '</span></button>';
+      }).join("") + '</div>';
+    }
+
+    function meterHtml(pct, label, cls) {
+      var col = pct >= 90 ? "var(--rl-ok)" : (pct >= 50 ? "var(--rl-warn)" : "var(--rl-pri2)");
+      return '<div class="rl-meter"><span>' + esc(label) + '</span>' +
+             '<div class="rl-bar"><i style="width:' + pct + '%;background:' + col + '"></i></div>' +
+             '<span class="rl-pill ' + cls + '">' + pct + '%</span></div>';
+    }
+
+    function svgBox(nodes, edges) {
+      var s = '<div class="rl-svgwrap"><svg viewBox="0 0 640 155" xmlns="http://www.w3.org/2000/svg">';
+      edges.forEach(function (e) {
+        var col = e.safe ? "#34d399" : "#fb7185";
+        s += '<line x1="' + e.x1 + '" y1="78" x2="' + e.x2 + '" y2="78" stroke="' + col + '" stroke-width="3" stroke-dasharray="' + (e.safe ? "" : "6 4") + '"/>';
+        s += '<text x="' + ((e.x1 + e.x2) / 2) + '" y="65" fill="' + col + '" font-size="9" font-family="JetBrains Mono,monospace" text-anchor="middle" font-weight="700">' + esc(e.l) + '</text>';
+      });
+      nodes.forEach(function (n) {
+        var col = n.safe ? "#34d399" : "#fb7185";
+        var bg  = n.safe ? "#082219" : "#270b14";
+        s += '<rect x="' + (n.x - 50) + '" y="46" width="100" height="64" rx="10" fill="' + bg + '" stroke="' + col + '" stroke-width="2"/>';
+        s += '<text x="' + n.x + '" y="74" fill="#fff" font-size="10.2" font-family="JetBrains Mono,monospace" text-anchor="middle" font-weight="800">' + esc(n.t) + '</text>';
+        s += '<text x="' + n.x + '" y="92" fill="' + col + '" font-size="8.6" font-family="JetBrains Mono,monospace" text-anchor="middle">' + esc(n.s) + '</text>';
+      });
+      return s + '</svg></div>';
+    }
+
+    function renderSupply() {
+      var p = S.supply;
+      var done = (p.pin?1:0)+(p.tok?1:0)+(p.sec?1:0)+(p.cosign?1:0)+(p.lock?1:0);
+      var pct = Math.round(done * 20);
+      var cls = pct === 100 ? "good" : (pct >= 40 ? "warn" : "bad");
+      var nodes = [
+        { x:64,  t:"Dev PR",    s:p.lock?"Lock OK":"TypoRisk",   safe:p.lock },
+        { x:192, t:"CI Action", s:p.pin?"SHA Pin":"@main",       safe:p.pin },
+        { x:320, t:"Runner",    s:p.tok&&p.sec?"Scoped":"Wide!", safe:(p.tok&&p.sec) },
+        { x:448, t:"Registry",  s:p.cosign?"Signed":"Unsigned",  safe:p.cosign },
+        { x:576, t:"Prod K8s",  s:pct===100?"Verified":"At Risk",safe:(pct===100) }
+      ];
+      var edges = [
+        { x1:114, x2:142, l:p.lock?"hash":"raw",    safe:p.lock },
+        { x1:242, x2:270, l:p.pin?"sha":"tag",      safe:p.pin },
+        { x1:370, x2:398, l:p.tok?"ro":"all",       safe:p.tok },
+        { x1:498, x2:526, l:p.cosign?"sig":"none",  safe:p.cosign }
+      ];
+      var items = [
+        { k:"lock",   t:"Verify Dependency Lockfile", d:"Block typo-squatted package updates (npm ci / pip --require-hashes)." },
+        { k:"pin",    t:"Pin Actions to Commit SHA",  d:"Replace mutable @main / @v3 tags with immutable 40-char commit SHAs." },
+        { k:"tok",    t:"Least-Priv GITHUB_TOKEN",    d:"Set permissions: contents: read instead of default write-all." },
+        { k:"sec",    t:"Enable Gitleaks Secret Gate",d:"Scan every PR & commit history for leaked API/cloud keys." },
+        { k:"cosign", t:"Require Cosign Signature",   d:"Verify image provenance digest & Syft SBOM before prod deploy." }
+      ];
+      var b = $("rl-lab-body");
+      b.innerHTML =
+        meterHtml(pct, "Pipeline Integrity", cls) +
+        svgBox(nodes, edges) +
+        toggleGridHtml(items, p) +
+        '<div class="rl-note"><b>Hardened workflow snippet (live preview):</b><code>' +
+        'permissions:\n  contents: ' + (p.tok ? 'read' : 'write-all  # RISKY!') + '\n' +
+        'uses: actions/checkout@' + (p.pin ? '11bd71901bbe5b1630ceea73d27597364c9af683' : 'main  # UNPINNED') + '\n' +
+        'deploy-verify: ' + (p.cosign ? 'cosign verify ghcr.io/org/app@sha256:...' : 'disabled  # UNSIGNED') + '</code></div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+        '<button type="button" class="rl-btn info" data-run="gitleaks">Run gitleaks</button>' +
+        '<button type="button" class="rl-btn info" data-run="cosign">Run cosign</button>' +
+        '<button type="button" class="rl-btn info" data-run="syft">Run syft</button>' +
+        '<button type="button" class="rl-btn info" data-run="trivy">Run trivy</button></div>';
+      wireLabBody(p, renderSupply);
+    }
+
+    function renderCloud() {
+      var p = S.cloud;
+      var fixed = (p.s3?1:0)+(p.imds?1:0)+(p.assume?1:0)+(p.kms?1:0)+(p.trail?1:0);
+      var exposed = 5 - fixed;
+      var pct = Math.round(fixed * 20);
+      var nodes = [
+        { x:64,  t:"Internet",  s:p.s3?"Blocked":"Public",      safe:p.s3 },
+        { x:192, t:"S3 Bucket", s:p.s3?"Private":"ACL Open",    safe:p.s3 },
+        { x:320, t:"EC2 Role",  s:p.imds?"IMDSv2":"IMDSv1!",    safe:p.imds },
+        { x:448, t:"IAM STS",   s:p.assume?"Scoped":"* Role",   safe:p.assume },
+        { x:576, t:"KMS Vault", s:p.kms&&p.trail?"Audited":"Exposed", safe:(p.kms&&p.trail) }
+      ];
+      var edges = [
+        { x1:114, x2:142, l:p.s3?"deny":"read",    safe:p.s3 },
+        { x1:242, x2:270, l:p.imds?"tok":"ssrf",   safe:p.imds },
+        { x1:370, x2:398, l:p.assume?"min":"*",    safe:p.assume },
+        { x1:498, x2:526, l:p.kms?"key":"open",    safe:p.kms }
+      ];
+      var items = [
+        { k:"s3",     t:"Block Public S3 ACL",      d:"Enable BlockPublicAccess on bucket containing internal backups." },
+        { k:"imds",   t:"Enforce IMDSv2 Hop=1",     d:"Require PUT session tokens to block SSRF metadata theft." },
+        { k:"assume", t:"Remove * AssumeRole",      d:"Restrict sts:AssumeRole Resource to explicit ARN + Condition." },
+        { k:"kms",    t:"Scope KMS Key Policy",     d:"Stop granting kms:Decrypt to broad account-root principals." },
+        { k:"trail",  t:"CloudTrail Data Events",   d:"Log S3 object reads & IAM assume calls to immutable bucket." }
+      ];
+      $("rl-lab-body").innerHTML =
+        meterHtml(pct, "Blast-Radius Hardening (" + exposed + "/5 open)", pct===100?"good":(pct>=40?"warn":"bad")) +
+        svgBox(nodes, edges) +
+        toggleGridHtml(items, p) +
+        '<div class="rl-note"><b>IAM Trust &amp; Metadata state:</b><code>' +
+        '"Effect": "Allow", "Action": "sts:AssumeRole", "Resource": ' + (p.assume ? '"arn:aws:iam::111122223333:role/AppReadOnly"' : '"*"  // OVER-PRIVILEGED!') + '\n' +
+        'HttpTokens: ' + (p.imds ? '"required" (IMDSv2)' : '"optional" (IMDSv1 SSRF exposed)') + '</code></div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+        '<button type="button" class="rl-btn info" data-run="aws">Inspect aws CLI</button>' +
+        '<button type="button" class="rl-btn info" data-run="jq">Inspect jq CLI</button></div>';
+      wireLabBody(p, renderCloud);
+    }
+
+    function renderMem() {
+      var m = S.mem;
+      var raw = m.input || "";
+      var len = m.fn === "snprintf" ? Math.min(15, raw.length) : Math.min(40, raw.length);
+      var bytes = [];
+      for (var i = 0; i < 40; i++) {
+        if (i < len) bytes.push(raw.charAt(i));
+        else if (i === len) bytes.push("\\0");
+        else bytes.push(".");
+      }
+      function block(title, start, end, tagCls, warn) {
+        var c = "";
+        for (var j = start; j < end; j++) {
+          var v = bytes[j];
+          var cls = "rl-cell";
+          if (warn && j <= len) cls += " hit";
+          else if (tagCls === "can" && j > len) cls += " can";
+          else if (j <= len) cls += " fill";
+          c += '<div class="' + cls + '">' + esc(v) + '</div>';
+        }
+        return '<div class="rl-sblk"><div class="rl-sblk-hdr"><span>' + esc(title) + '</span><span>' + (end - start) + ' bytes</span></div><div class="rl-cells">' + c + '</div></div>';
+      }
+
+      var status = "SAFE: Fits cleanly inside buf[16] with NUL terminator.";
+      var scls = "good";
+      var score = 100;
+      if (m.fn === "snprintf" && raw.length > 15) {
+        status = "PROTECTED: snprintf truncated input at 15 bytes + '\\0' — zero adjacent corruption!";
+        scls = "good"; score = 100;
+      } else if (m.fn === "strcpy" && raw.length >= 16) {
+        if (raw.length >= 32 && !m.canary) {
+          score = (m.nx?25:0)+(m.aslr?20:0)+(m.pie?20:0);
+          status = (m.nx || m.aslr || m.pie)
+            ? "CRASH (Saved RIP overwritten): Exploitability reduced by active NX/ASLR/PIE mitigations."
+            : "CRITICAL (Saved RIP overwritten): All mitigations OFF — control-flow hijack risk!";
+          scls = "bad";
+        } else if (m.canary && raw.length >= 16) {
+          status = "BLOCKED BY CANARY: Stack canary modified — runtime aborts (__stack_chk_fail) before RET!";
+          scls = "warn"; score = 75;
+        } else {
+          status = "OVERFLOW: Input spilled past buf[16] into adjacent frame metadata.";
+          scls = "warn"; score = 45;
+        }
+      }
+
+      var b = $("rl-lab-body");
+      b.innerHTML =
+        meterHtml(score, "Memory Safety State", scls) +
+        '<div class="rl-inp-row">' +
+          '<input id="rl-mem-in" class="rl-inp" value="' + esc(m.input) + '" maxlength="44" placeholder="Type input (try 16, 24, or 36 A characters)..." />' +
+          '<button type="button" class="rl-btn' + (m.fn==="strcpy"?" on":"") + '" id="rl-fn-cpy">strcpy (Unsafe)</button>' +
+          '<button type="button" class="rl-btn' + (m.fn==="snprintf"?" ok":"") + '" id="rl-fn-snp">snprintf (Safe)</button>' +
+          '<button type="button" class="rl-btn" id="rl-mem-ovf">Fill 36 A\'s</button>' +
+        '</div>' +
+        '<div class="rl-stack">' +
+          block("buf[16]  (local stack buffer)", 0, 16, "buf", false) +
+          block("Stack Canary  (guard value)", 16, 24, "can", (m.fn==="strcpy" && raw.length >= 16)) +
+          block("Saved RBP  (caller frame ptr)", 24, 32, "rbp", (m.fn==="strcpy" && raw.length >= 24)) +
+          block("Saved RIP  (return address)", 32, 40, "rip", (m.fn==="strcpy" && raw.length >= 32)) +
+        '</div>' +
+        toggleGridHtml([
+          { k:"canary", t:"Stack Canary (-fstack-protector)", d:"Abort before RET if guard bytes change." },
+          { k:"nx",     t:"NX / DEP (Non-Exec Stack)",       d:"Prevent direct execution on stack pages." },
+          { k:"aslr",   t:"ASLR (Kernel Randomization)",     d:"Randomize stack/libc addresses every run." },
+          { k:"pie",    t:"PIE (Position-Indep Exec)",       d:"Randomize binary base address too." }
+        ], m) +
+        '<div class="rl-note"><b>Result:</b> ' + esc(status) + '</div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+          '<button type="button" class="rl-btn info" data-run="checksec">Run checksec</button>' +
+          '<button type="button" class="rl-btn info" data-run="readelf">Run readelf</button>' +
+          '<button type="button" class="rl-btn info" data-run="objdump">Run objdump</button>' +
+          '<button type="button" class="rl-btn info" data-run="nm">Run nm</button></div>';
+
+      wireLabBody(m, renderMem);
+      $("rl-mem-in").oninput = function () { S.mem.input = this.value; var pos = this.selectionStart; renderMem(); var ni = $("rl-mem-in"); ni.focus(); ni.setSelectionRange(pos, pos); };
+      $("rl-fn-cpy").onclick = function () { S.mem.fn = "strcpy"; renderMem(); };
+      $("rl-fn-snp").onclick = function () { S.mem.fn = "snprintf"; renderMem(); };
+      $("rl-mem-ovf").onclick = function () { S.mem.input = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"; renderMem(); };
+    }
+
+    function renderK8s() {
+      var p = S.k8s;
+      var n = (p.priv?1:0)+(p.nonroot?1:0)+(p.caps?1:0)+(p.sock?1:0)+(p.rofs?1:0)+(p.netpol?1:0);
+      var pct = Math.round((n / 6) * 100);
+      var level = n === 6 ? "RESTRICTED (PASS)" : (n >= 3 ? "BASELINE" : "PRIVILEGED (DANGER)");
+      var nodes = [
+        { x:64,  t:"Ingress",     s:p.netpol?"Filtered":"Open",        safe:p.netpol },
+        { x:192, t:"App Pod",     s:p.nonroot&&p.rofs?"Locked":"Root!", safe:(p.nonroot&&p.rofs) },
+        { x:320, t:"DockerSock",  s:p.sock?"Unmounted":"Mounted!",      safe:p.sock },
+        { x:448, t:"Host Node",   s:p.priv&&p.caps?"Isolated":"Escape!",safe:(p.priv&&p.caps) },
+        { x:576, t:"etcd Store",  s:pct===100?"Safe":"Exposed",         safe:(pct===100) }
+      ];
+      var edges = [
+        { x1:114, x2:142, l:p.netpol?"netpol":"any",  safe:p.netpol },
+        { x1:242, x2:270, l:p.sock?"none":"rw!",      safe:p.sock },
+        { x1:370, x2:398, l:p.priv?"no-priv":"priv",  safe:p.priv },
+        { x1:498, x2:526, l:p.caps?"drop":"cap*",     safe:p.caps }
+      ];
+      $("rl-lab-body").innerHTML =
+        meterHtml(pct, "Pod Security Level: " + level, pct===100?"good":(pct>=50?"warn":"bad")) +
+        svgBox(nodes, edges) +
+        toggleGridHtml([
+          { k:"priv",    t:"privileged: false",          d:"Stop pod from accessing host /dev devices." },
+          { k:"nonroot", t:"runAsNonRoot: true",         d:"Refuse container start as UID 0." },
+          { k:"caps",    t:"drop: [\"ALL\"]",            d:"Strip NET_RAW / SYS_ADMIN Linux capabilities." },
+          { k:"sock",    t:"Unmount docker.sock",        d:"Never mount host runtime socket into app pods." },
+          { k:"rofs",    t:"readOnlyRootFilesystem",     d:"Prevent runtime binary/config tampering." },
+          { k:"netpol",  t:"Default-Deny NetworkPolicy", d:"Restrict east-west pod traffic to allowlisted ports." }
+        ], p) +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+          '<button type="button" class="rl-btn info" data-run="kubectl">Run kubectl</button>' +
+          '<button type="button" class="rl-btn info" data-run="docker">Run docker</button>' +
+          '<button type="button" class="rl-btn info" data-run="trivy">Run trivy</button></div>';
+      wireLabBody(p, renderK8s);
+    }
+
+    function renderApi() {
+      var a = S.api;
+      var jwtOk = a.jwtMode === "rs256";
+      var score = (jwtOk?34:0) + (a.allowDto?33:0) + (a.hmac?33:0);
+      $("rl-lab-body").innerHTML =
+        meterHtml(score, "API Trust & Auth Hardening", score===100?"good":(score>=33?"warn":"bad")) +
+        '<div class="rl-card"><h4>1. JWT Algorithm Verification</h4>' +
+          '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px">' +
+            '<button type="button" class="rl-btn' + (a.jwtMode==="none"?" on":"") + '" data-jm="none">Allow alg:"none"</button>' +
+            '<button type="button" class="rl-btn' + (a.jwtMode==="hs"?" on":"") + '" data-jm="hs">HS256 Weak Key</button>' +
+            '<button type="button" class="rl-btn' + (a.jwtMode==="rs256"?" ok":"") + '" data-jm="rs256">Enforce RS256 Allowlist</button>' +
+            '<button type="button" class="rl-btn info" id="rl-api-jtest">Test Forged Token</button>' +
+          '</div>' +
+          (a.jwtOut ? '<div class="rl-code">' + esc(a.jwtOut) + '</div>' : '') +
+        '</div>' +
+        '<div class="rl-card"><h4>2. Mass Assignment (DTO Allowlist)</h4>' +
+          '<textarea class="rl-ta" id="rl-api-mass">' + esc(a.massJson) + '</textarea>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' +
+            '<button type="button" class="rl-btn' + (a.allowDto?" ok":"") + '" id="rl-api-dto">DTO Allowlist: ' + (a.allowDto?"ON":"OFF") + '</button>' +
+            '<button type="button" class="rl-btn info" id="rl-api-mtest">Send PATCH /profile</button>' +
+          '</div>' +
+          (a.massOut ? '<div class="rl-code">' + esc(a.massOut) + '</div>' : '') +
+        '</div>' +
+        '<div class="rl-card"><h4>3. Billing Webhook Integrity (HMAC + Nonce)</h4>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+            '<button type="button" class="rl-btn' + (a.hmac?" ok":"") + '" id="rl-api-hmac">HMAC-SHA256 + Timestamp: ' + (a.hmac?"ON":"OFF") + '</button>' +
+            '<button type="button" class="rl-btn info" id="rl-api-wtest">Replay Forged Webhook</button>' +
+          '</div>' +
+          (a.whOut ? '<div class="rl-code">' + esc(a.whOut) + '</div>' : '') +
+        '</div>';
+
+      $("rl-lab-body").querySelectorAll("[data-jm]").forEach(function (btn) {
+        btn.onclick = function () { S.api.jwtMode = btn.getAttribute("data-jm"); renderApi(); };
+      });
+      $("rl-api-jtest").onclick = function () {
+        if (S.api.jwtMode === "rs256") S.api.jwtOut = "401 Unauthorized — Rejected unsigned/mismatched alg token (RS256 allowlist enforced).";
+        else if (S.api.jwtMode === "hs") S.api.jwtOut = "200 WARNING — Weak shared HS256 secret brute-forceable offline!";
+        else S.api.jwtOut = "200 CRITICAL — Server accepted alg:\"none\" forged admin token!";
+        renderApi();
+      };
+      $("rl-api-dto").onclick = function () { S.api.allowDto = !S.api.allowDto; renderApi(); };
+      $("rl-api-mtest").onclick = function () {
+        S.api.massJson = $("rl-api-mass").value;
+        try {
+          var obj = JSON.parse(S.api.massJson);
+          if (S.api.allowDto) {
+            S.api.massOut = "SAFE: Stripped unexpected fields -> Updated ONLY { user: " + JSON.stringify(obj.user || "ali") + " }";
+          } else {
+            S.api.massOut = obj.role === "admin"
+              ? "CRITICAL: Direct model bind allowed role='admin' privilege override!"
+              : "WARNING: Unfiltered JSON keys bound directly to DB schema.";
+          }
+        } catch (e) { S.api.massOut = "Invalid JSON: " + e.message; }
+        renderApi();
+      };
+      $("rl-api-hmac").onclick = function () { S.api.hmac = !S.api.hmac; renderApi(); };
+      $("rl-api-wtest").onclick = function () {
+        S.api.whOut = S.api.hmac
+          ? "403 REJECTED — Invalid X-Signature-256 or stale timestamp (>5 min replay blocked)."
+          : "200 CRITICAL — Unverified webhook credited fake payment to ledger!";
+        renderApi();
+      };
+    }
+
+    function wireLabBody(store, rerender) {
+      $("rl-lab-body").querySelectorAll("[data-tk]").forEach(function (btn) {
+        btn.onclick = function () {
+          var k = btn.getAttribute("data-tk");
+          store[k] = !store[k];
+          rerender();
+        };
+      });
+      $("rl-lab-body").querySelectorAll("[data-run]").forEach(function (btn) {
+        btn.onclick = function () {
+          setView("term");
+          $("rl-root").setAttribute("data-mp", "term");
+          syncMobileBtns("term");
+          execCmd(btn.getAttribute("data-run"));
+        };
+      });
+    }
+
+    /* ===== RIGHT PANE: 78-COMMAND TERMINAL & ENCYCLOPEDIA ===== */
+    function findCmd(name) {
+      var k = (name || "").toLowerCase();
+      if (ALIASES[k]) k = ALIASES[k];
+      for (var i = 0; i < CMDS.length; i++) {
+        if (CMDS[i].n.toLowerCase() === k) return CMDS[i];
+      }
+      return null;
+    }
+
+    function appendEntry(html, cls) {
+      var d = document.createElement("div");
+      d.className = "rl-entry" + (cls ? " " + cls : "");
+      d.innerHTML = html;
+      var out = $("rl-out");
+      out.appendChild(d);
+      out.scrollTop = out.scrollHeight;
+      return d;
+    }
+
+    function showCommandCard(c) {
+      var flagsHtml = c.f.map(function (fl) {
+        return "<li><b>" + esc(fl[0]) + "</b> — " + esc(fl[1]) + "</li>";
+      }).join("");
+      var entry = appendEntry(
+        '<div class="rl-ehdr">' +
+          '<span class="rl-ename">' + esc(c.n) + '</span>' +
+          '<span style="display:inline-flex;gap:5px;align-items:center">' +
+            '<span class="rl-pill">' + esc(c.c) + '</span>' +
+            '<span class="rl-pill warn">Noise: ' + esc(c.r) + '</span>' +
+            '<button type="button" class="rl-btn" data-cp="1" style="height:22px;padding:0 7px;font-size:9.5px">Copy Syntax</button>' +
+          '</span>' +
+        '</div>' +
+        '<div class="rl-esub">' + esc(c.d) + '</div>' +
+        '<div class="rl-code">$ ' + esc(c.s) + '</div>' +
+        '<ul class="rl-eflags">' + flagsHtml + '</ul>' +
+        '<div class="rl-eblue"><b>Defense / Detection:</b> ' + esc(c.b) + '</div>' +
+        '<div class="rl-esim">' + esc(c.o) + '</div>',
+        "cmdcard"
+      );
+      var cpBtn = entry.querySelector("[data-cp]");
+      if (cpBtn) cpBtn.onclick = function () { copyText(c.s); };
+    }
+
+    function showCommandList(catFilter) {
+      var list = CMDS.filter(function (c) { return !catFilter || catFilter === "All" || c.c.toLowerCase() === catFilter.toLowerCase(); });
+      var label = (!catFilter || catFilter === "All") ? ("All " + list.length + " Commands") : (catFilter + " (" + list.length + ")");
+      var cards = list.map(function (c) {
+        return '<button type="button" class="rl-litem" data-pick="' + esc(c.n) + '">' + esc(c.n) + '<span>' + esc(c.d.slice(0, 62)) + '...</span></button>';
+      }).join("");
+      var e = appendEntry('<div class="rl-ehdr"><span class="rl-ename">' + esc(label) + '</span><span class="rl-pill good">Click any command</span></div><div class="rl-listgrid">' + cards + '</div>');
+      e.querySelectorAll("[data-pick]").forEach(function (b) {
+        b.onclick = function () { execCmd(b.getAttribute("data-pick")); };
+      });
+    }
+
+    function execCmd(raw) {
+      var txt = (raw || "").trim();
+      if (!txt) return;
+      S.hist.push(txt);
+      S.hIdx = S.hist.length;
+      $("rl-ac").classList.remove("open");
+
+      var lc = txt.toLowerCase();
+      var parts = txt.split(/\s+/);
+      var verb = parts[0].toLowerCase();
+
+      if (verb === "clear" || verb === "cls") { $("rl-out").innerHTML = ""; printWelcome(); return; }
+      if (verb === "count") { appendEntry("Loaded commands: <b>" + CMDS.length + "</b> across " + (CATS.length - 1) + " categories."); return; }
+      if (verb === "help" && parts.length === 1) {
+        appendEntry(
+          '<div class="rl-esub"><b>Terminal Guide (' + CMDS.length + ' commands):</b></div>' +
+          '<div class="rl-code">list               -> print all ' + CMDS.length + ' commands grouped &amp; clickable\nlist cloud/k8s     -> filter by category (recon, network, linux, binary...)\nsearch &lt;word&gt;      -> search descriptions &amp; flags (e.g. search jwt)\n&lt;command&gt;          -> full explanation, flags, syntax, blue-team note &amp; sim output\ncompare ss netstat -> side-by-side comparison of 2 commands\nquiz               -> random quick flashcard from the ' + CMDS.length + ' commands\nlab mem            -> switch left lab (supply, cloud, mem, k8s, api)\nclear              -> reset terminal output</div>'
+        );
+        return;
+      }
+      if (verb === "list" || verb === "ls-cmd" || verb === "commands") {
+        showCommandList(parts.slice(1).join(" ") || "All");
+        return;
+      }
+      if (verb === "lab" && parts[1]) {
+        var lk = parts[1].toLowerCase();
+        if (["supply","cloud","mem","k8s","api"].indexOf(lk) !== -1) {
+          S.lab = lk; renderLab();
+          appendEntry("Switched left workbench to lab: <b>" + esc(lk) + "</b>");
+          return;
+        }
+      }
+      if (verb === "search" || verb === "find-cmd") {
+        var q = parts.slice(1).join(" ").toLowerCase();
+        if (!q) { showCommandList("All"); return; }
+        var hits = CMDS.filter(function (c) {
+          return c.n.toLowerCase().indexOf(q) !== -1 || c.d.toLowerCase().indexOf(q) !== -1 ||
+                 c.c.toLowerCase().indexOf(q) !== -1 || c.s.toLowerCase().indexOf(q) !== -1 ||
+                 JSON.stringify(c.f).toLowerCase().indexOf(q) !== -1;
+        });
+        if (!hits.length) { appendEntry("No commands matched '<b>" + esc(q) + "</b>'. Try <code>list</code>."); return; }
+        var e = appendEntry('<div class="rl-ehdr"><span class="rl-ename">Search: "' + esc(q) + '" (' + hits.length + ' hits)</span></div><div class="rl-listgrid">' +
+          hits.map(function (c) { return '<button type="button" class="rl-litem" data-pick="' + esc(c.n) + '">' + esc(c.n) + '<span>' + esc(c.c) + ' — ' + esc(c.d.slice(0, 48)) + '</span></button>'; }).join("") + '</div>');
+        e.querySelectorAll("[data-pick]").forEach(function (b) { b.onclick = function () { execCmd(b.getAttribute("data-pick")); }; });
+        return;
+      }
+      if (verb === "compare" && parts.length >= 3) {
+        var a = findCmd(parts[1]), b = findCmd(parts[2]);
+        if (!a || !b) { appendEntry("Could not find one or both commands. Try <code>compare ss netstat</code> or <code>compare sha256sum md5sum</code>."); return; }
+        appendEntry(
+          '<div class="rl-ehdr"><span class="rl-ename">' + esc(a.n) + ' vs ' + esc(b.n) + '</span></div>' +
+          '<div class="rl-esub"><b>' + esc(a.n) + ' (' + esc(a.c) + '):</b> ' + esc(a.d) + '<br><i>Syntax:</i> <code>' + esc(a.s) + '</code></div>' +
+          '<div class="rl-esub"><b>' + esc(b.n) + ' (' + esc(b.c) + '):</b> ' + esc(b.d) + '<br><i>Syntax:</i> <code>' + esc(b.s) + '</code></div>',
+          "cmdcard"
+        );
+        return;
+      }
+      if (verb === "quiz") {
+        var pick = CMDS[Math.floor(Math.random() * CMDS.length)];
+        var qe = appendEntry('<div class="rl-ehdr"><span class="rl-ename">Quick Recall</span><span class="rl-pill warn">' + esc(pick.c) + '</span></div><div class="rl-esub">Which command matches: <b>' + esc(pick.d) + '</b></div><button type="button" class="rl-btn ok" data-rev="1" style="height:25px">Reveal Answer</button><div class="rl-ans" style="margin-top:6px"></div>');
+        qe.querySelector("[data-rev]").onclick = function () {
+          qe.querySelector(".rl-ans").innerHTML = '<b>' + esc(pick.n) + '</b> — <code>' + esc(pick.s) + '</code>';
+        };
+        return;
+      }
+
+      /* Strip leading man / whatis / explain / help */
+      var target = parts[0];
+      if ((verb === "man" || verb === "whatis" || verb === "explain" || verb === "help") && parts[1]) target = parts[1];
+      var found = findCmd(target);
+      if (found) { showCommandCard(found); return; }
+
+      /* Fallback smart partial search */
+      var partial = CMDS.filter(function (c) {
+        return c.n.toLowerCase().indexOf(lc) !== -1 || c.d.toLowerCase().indexOf(lc) !== -1;
+      });
+      if (partial.length) {
+        var pe = appendEntry('<div class="rl-esub">Did you mean one of these (' + partial.length + ' matches for "<b>' + esc(txt) + '</b>")?</div><div class="rl-listgrid">' +
+          partial.slice(0, 12).map(function (c) { return '<button type="button" class="rl-litem" data-pick="' + esc(c.n) + '">' + esc(c.n) + '<span>' + esc(c.d.slice(0, 50)) + '</span></button>'; }).join("") + '</div>');
+        pe.querySelectorAll("[data-pick]").forEach(function (b) { b.onclick = function () { execCmd(b.getAttribute("data-pick")); }; });
+      } else {
+        appendEntry("Command not found: <b>" + esc(txt) + "</b>. Type <code>list</code> to view all " + CMDS.length + " commands or <code>help</code>.");
+      }
+    }
+
+    function printWelcome() {
+      appendEntry(
+        '<div class="rl-ehdr"><span class="rl-ename">REDLAB CLI Terminal (' + CMDS.length + ' Commands)</span><span class="rl-pill good">OFFLINE</span></div>' +
+        '<div class="rl-esub">Type any cybersecurity/OS/Cloud/Binary command below (with live autocomplete), click a category pill above, or click <b>Browse All ' + CMDS.length + '</b>. Try: <code>list</code>, <code>nmap</code>, <code>kubectl</code>, <code>checksec</code>, <code>compare ss netstat</code>, or <code>quiz</code>.</div>'
+      );
+      showCommandCard(findCmd("nmap"));
+    }
+
+    function renderCatBar() {
+      var bar = $("rl-catbar");
+      bar.innerHTML = CATS.map(function (cat) {
+        var cnt = cat === "All" ? CMDS.length : CMDS.filter(function (c) { return c.c === cat; }).length;
+        return '<button type="button" class="rl-cat' + (S.cat === cat ? " on" : "") + '" data-cat="' + esc(cat) + '">' + esc(cat) + ' (' + cnt + ')</button>';
+      }).join("");
+      bar.querySelectorAll("[data-cat]").forEach(function (b) {
+        b.onclick = function () {
+          S.cat = b.getAttribute("data-cat");
+          renderCatBar();
+          if (S.view === "dir") renderDir();
+          else showCommandList(S.cat);
+        };
+      });
+    }
+
+    function renderDir() {
+      var q = ($("rl-dir-filter").value || "").trim().toLowerCase();
+      var list = CMDS.filter(function (c) {
+        if (S.cat !== "All" && c.c !== S.cat) return false;
+        if (!q) return true;
+        return c.n.toLowerCase().indexOf(q) !== -1 || c.d.toLowerCase().indexOf(q) !== -1 ||
+               c.c.toLowerCase().indexOf(q) !== -1 || JSON.stringify(c.f).toLowerCase().indexOf(q) !== -1;
+      });
+      var grid = $("rl-dgrid");
+      grid.innerHTML = list.map(function (c) {
+        return '<button type="button" class="rl-dcard" data-dcmd="' + esc(c.n) + '">' +
+               '<strong>' + esc(c.n) + '<em>' + esc(c.c) + '</em></strong>' +
+               '<p>' + esc(c.d) + '</p></button>';
+      }).join("");
+      grid.querySelectorAll("[data-dcmd]").forEach(function (b) {
+        b.onclick = function () {
+          setView("term");
+          $("rl-root").setAttribute("data-mp", "term");
+          syncMobileBtns("term");
+          execCmd(b.getAttribute("data-dcmd"));
+        };
+      });
+    }
+
+    function setView(v) {
+      S.view = v;
+      $("rl-v-term").classList.toggle("on", v === "term");
+      $("rl-v-dir").classList.toggle("on", v === "dir");
+      $("rl-term-view").classList.toggle("off", v === "dir");
+      $("rl-dir-view").classList.toggle("on", v === "dir");
+      if (v === "dir") renderDir();
+    }
+
+    function syncMobileBtns(mp) {
+      document.querySelectorAll(".rl-mpane-btn").forEach(function (b) {
+        b.classList.toggle("on", b.getAttribute("data-mp") === mp);
+      });
+    }
+
+    function updateAC(val) {
+      var ac = $("rl-ac");
+      var q = (val || "").trim().toLowerCase();
+      if (!q) { ac.classList.remove("open"); ac.innerHTML = ""; return; }
+      var matches = CMDS.filter(function (c) {
+        return c.n.toLowerCase().indexOf(q) === 0 || c.d.toLowerCase().indexOf(q) !== -1;
+      }).slice(0, 8);
+      if (!matches.length) { ac.classList.remove("open"); ac.innerHTML = ""; return; }
+      ac.innerHTML = matches.map(function (c) {
+        return '<div class="rl-ac-row" data-ac="' + esc(c.n) + '"><b>' + esc(c.n) + '</b><span>' + esc(c.c) + ' · ' + esc(c.d.slice(0, 52)) + '</span></div>';
+      }).join("");
+      ac.classList.add("open");
+      ac.querySelectorAll("[data-ac]").forEach(function (row) {
+        row.onclick = function () {
+          var cmd = row.getAttribute("data-ac");
+          $("rl-cmd-inp").value = "";
+          execCmd(cmd);
+        };
+      });
+    }
+
+    /* ===== WIRE GLOBAL EVENTS ===== */
+    $("rl-cmd-count").textContent = CMDS.length;
+    document.querySelectorAll("#rl-lab-tabs .rl-btn").forEach(function (b) {
+      b.onclick = function () {
+        S.lab = b.getAttribute("data-lab");
+        renderLab();
+        $("rl-root").setAttribute("data-mp", "labs");
+        syncMobileBtns("labs");
+      };
+    });
+    $("rl-v-term").onclick = function () { setView("term"); };
+    $("rl-v-dir").onclick = function () { setView("dir"); };
+    $("rl-jump-dir").onclick = function () {
+      setView("dir");
+      $("rl-root").setAttribute("data-mp", "dir");
+      syncMobileBtns("dir");
+    };
+    $("rl-t-clear").onclick = function () { $("rl-out").innerHTML = ""; printWelcome(); };
+    $("rl-dir-filter").oninput = renderDir;
+    $("rl-form").onsubmit = function (e) {
+      e.preventDefault();
+      var v = $("rl-cmd-inp").value;
+      $("rl-cmd-inp").value = "";
+      execCmd(v);
+    };
+    $("rl-cmd-inp").addEventListener("input", function () { updateAC(this.value); });
+    $("rl-cmd-inp").addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { $("rl-ac").classList.remove("open"); }
+      else if (e.key === "ArrowUp" && !$("rl-ac").classList.contains("open")) {
+        e.preventDefault();
+        if (S.hIdx > 0) { S.hIdx--; this.value = S.hist[S.hIdx]; }
+      } else if (e.key === "ArrowDown" && !$("rl-ac").classList.contains("open")) {
+        e.preventDefault();
+        if (S.hIdx < S.hist.length - 1) { S.hIdx++; this.value = S.hist[S.hIdx]; }
+        else { S.hIdx = S.hist.length; this.value = ""; }
+      }
+    });
+    document.querySelectorAll(".rl-mpane-btn").forEach(function (b) {
+      b.onclick = function () {
+        var mp = b.getAttribute("data-mp");
+        $("rl-root").setAttribute("data-mp", mp);
+        syncMobileBtns(mp);
+        if (mp === "dir") setView("dir");
+        else if (mp === "term") setView("term");
+      };
+    });
+
+    renderCatBar();
+    renderLab();
+    printWelcome();
+  })();
+  </script>
+</body>
+</html>

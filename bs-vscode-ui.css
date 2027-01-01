@@ -1,0 +1,355 @@
+/* BlackStroke v5.3.1 - Adaptive VS Code Syntax Layer & Portaled Theme Icon Menu */
+:root {
+  --bs-syn-text: #f0dfe4;
+  --bs-syn-caret: #ff5f7e;
+  --bs-syn-sel: rgba(255, 45, 85, 0.28);
+  --bs-syn-kw: #ff7b9c;
+  --bs-syn-fn: #79c0ff;
+  --bs-syn-str: #f2cc8f;
+  --bs-syn-num: #b5cea8;
+  --bs-syn-type: #56d4dd;
+  --bs-syn-attr: #c4b5fd;
+  --bs-syn-var: #ffd580;
+  --bs-syn-pre: #ff9e64;
+  --bs-syn-com: #7d6b73;
+  --bs-syn-op: #c9d1d9;
+  --bs-syn-hex: #f59e0b;
+}
+
+/* Editor stage wrapping #codeInput */
+#bs-hl-stage,
+.bs-term-hl-wrap {
+  position: relative !important;
+  box-sizing: border-box !important;
+}
+
+#bs-hl-stage {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  display: flex !important;
+}
+
+#bs-hl-stage pre#bs-hl-layer,
+.bs-term-hl-wrap pre.bs-term-hl-layer {
+  position: absolute !important;
+  inset: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  border-style: solid !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  overflow: hidden !important;
+  white-space: pre !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  font-variant-ligatures: none !important;
+  font-kerning: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  z-index: 1 !important;
+  color: var(--bs-syn-text) !important;
+  box-sizing: border-box !important;
+}
+
+#bs-hl-stage pre#bs-hl-layer code,
+.bs-term-hl-wrap pre.bs-term-hl-layer code {
+  display: block !important;
+  font: inherit !important;
+  font-variant-ligatures: none !important;
+  font-kerning: none !important;
+  letter-spacing: inherit !important;
+  word-spacing: inherit !important;
+  line-height: inherit !important;
+  tab-size: inherit !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  color: inherit !important;
+  white-space: inherit !important;
+  overflow-wrap: inherit !important;
+  word-break: inherit !important;
+}
+
+#bs-hl-stage pre#bs-hl-layer code .bs-wl {
+  display: block !important;
+  min-height: 1.55em;
+  margin: 0 !important;
+  padding: 0 !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: break-word !important;
+  word-break: break-word !important;
+}
+
+/* Transparent interactive input locked directly above mirror layer */
+#bs-hl-stage textarea[data-bs-hl="1"],
+.bs-term-hl-wrap [data-bs-hl="1"] {
+  position: relative !important;
+  z-index: 2 !important;
+  box-sizing: border-box !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  caret-color: var(--bs-syn-caret) !important;
+  font-variant-ligatures: none !important;
+  font-kerning: none !important;
+  text-shadow: none !important;
+}
+
+#bs-hl-stage textarea[data-bs-hl="1"]::placeholder,
+.bs-term-hl-wrap [data-bs-hl="1"]::placeholder {
+  color: rgba(180, 175, 190, 0.48) !important;
+  -webkit-text-fill-color: rgba(180, 175, 190, 0.48) !important;
+}
+
+#bs-hl-stage textarea[data-bs-hl="1"]::selection,
+.bs-term-hl-wrap [data-bs-hl="1"]::selection {
+  background: var(--bs-syn-sel) !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+/* Token colors (identical font-weight so glyphs never drift from textarea) */
+.bs-tok-kw   { color: var(--bs-syn-kw); font-weight: inherit; }
+.bs-tok-fn   { color: var(--bs-syn-fn); }
+.bs-tok-str  { color: var(--bs-syn-str); }
+.bs-tok-num  { color: var(--bs-syn-num); }
+.bs-tok-type { color: var(--bs-syn-type); }
+.bs-tok-attr { color: var(--bs-syn-attr); }
+.bs-tok-var  { color: var(--bs-syn-var); }
+.bs-tok-pre  { color: var(--bs-syn-pre); }
+.bs-tok-com  { color: var(--bs-syn-com); font-style: italic; }
+.bs-tok-op   { color: var(--bs-syn-op); }
+.bs-tok-hex  { color: var(--bs-syn-hex); }
+
+/* Mobile code soft-wrap (<= 768px): keeps all code inside viewport */
+@media (max-width: 768px) {
+  html body .editor-wrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  html body #lineNumbers {
+    min-width: 28px !important;
+    flex: 0 0 auto !important;
+    padding-left: 3px !important;
+    padding-right: 5px !important;
+    font-size: 12px;
+  }
+  html body #lineNumbers .ln-row {
+    padding-right: 4px !important;
+  }
+  html body #bs-hl-stage {
+    flex: 1 1 0% !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+  html body #bs-hl-stage textarea#codeInput {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    font-size: 12px;
+    white-space: pre-wrap !important;
+    overflow-wrap: break-word !important;
+    word-break: break-word !important;
+    overflow-x: hidden !important;
+  }
+  html body #bs-hl-stage pre#bs-hl-layer,
+  html body #bs-hl-stage pre#bs-hl-layer code {
+    white-space: pre-wrap !important;
+    overflow-wrap: break-word !important;
+    word-break: break-word !important;
+  }
+}
+
+/* Navbar Theme Switcher Icon Button (hidden native select stays functional) */
+.bs-th-native-hidden {
+  position: fixed !important;
+  left: -9999px !important;
+  top: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-width: 0 !important;
+  max-width: 1px !important;
+  min-height: 0 !important;
+  max-height: 1px !important;
+  flex: 0 0 0px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.bs-th-wrap {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  pointer-events: auto !important;
+  z-index: 20 !important;
+}
+
+.bs-th-trigger,
+.bs-mnav-host.bs-mnav-open .bs-mnav-actions button.bs-th-trigger,
+.bs-mnav-host.bs-mnav-open .bs-mnav-sub-actions button.bs-th-trigger {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 38px !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  max-width: 38px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  background: rgba(12, 12, 18, 0.88) !important;
+  color: var(--accent-bright, var(--accent, #ff2d55)) !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  position: relative !important;
+  z-index: 30 !important;
+  box-shadow: none !important;
+}
+
+.bs-th-trigger * {
+  pointer-events: none !important;
+}
+
+.bs-th-trigger:hover,
+.bs-th-wrap.bs-th-open .bs-th-trigger {
+  border-color: var(--accent-bright, var(--accent, #ff2d55)) !important;
+  background: rgba(255, 255, 255, 0.10) !important;
+}
+
+.bs-th-trigger svg {
+  width: 19px !important;
+  height: 19px !important;
+  display: block !important;
+}
+
+/* Portaled menu attached directly to document.body (never clipped by header/drawer) */
+body > .bs-th-menu {
+  display: none !important;
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  min-width: 168px !important;
+  max-width: min(230px, calc(100vw - 16px)) !important;
+  max-height: calc(100vh - 24px) !important;
+  overflow-y: auto !important;
+  margin: 0 !important;
+  padding: 6px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
+  background: rgba(10, 11, 18, 0.98) !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.90) !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  pointer-events: auto !important;
+  z-index: 2147483647 !important;
+  box-sizing: border-box !important;
+}
+
+body > .bs-th-menu.bs-th-open {
+  display: flex !important;
+}
+
+.bs-th-head {
+  padding: 4px 8px 5px 8px !important;
+  margin-bottom: 2px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+  font-family: Consolas, 'JetBrains Mono', ui-monospace, monospace !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  color: rgba(203, 213, 225, 0.72) !important;
+}
+
+body > .bs-th-menu button.bs-th-opt {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 9px !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  margin: 0 !important;
+  padding: 0 9px !important;
+  border-radius: 6px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: #e5e7eb !important;
+  font-family: Consolas, 'JetBrains Mono', ui-monospace, monospace !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+}
+
+body > .bs-th-menu button.bs-th-opt:hover {
+  background: rgba(255, 255, 255, 0.10) !important;
+  color: #ffffff !important;
+}
+
+body > .bs-th-menu button.bs-th-opt.bs-th-active {
+  background: rgba(255, 255, 255, 0.11) !important;
+  border-color: var(--bs-opt-c, var(--accent, #ff2d55)) !important;
+  color: #ffffff !important;
+}
+
+.bs-th-dot {
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 50% !important;
+  flex: 0 0 10px !important;
+  background: var(--bs-opt-c, #ff2d55) !important;
+}
+
+.bs-th-lbl {
+  flex: 1 1 auto !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.bs-th-chk {
+  font-size: 11px !important;
+  color: var(--bs-opt-c, var(--accent-bright, #ff5f7e)) !important;
+  opacity: 0;
+}
+
+body > .bs-th-menu button.bs-th-opt.bs-th-active .bs-th-chk {
+  opacity: 1 !important;
+}
+
+@media (max-width: 900px) {
+  .bs-mnav-host.bs-mnav-open .bs-th-wrap {
+    order: 0 !important;
+  }
+}

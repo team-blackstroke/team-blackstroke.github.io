@@ -174,7 +174,8 @@
     var toolBar = findLCA([bDsa, bFmt, bLib, bNotes]);
     if (!toolBar) toolBar = findLCA([bFmt, bLib, bNotes]);
 
-    if (toolBar && toolBar.getBoundingClientRect().height < 260) {
+    var maxTBH = (window.innerWidth <= 900) ? 520 : 280;
+    if (toolBar && toolBar.getBoundingClientRect().height < maxTBH) {
       styleContainer(toolBar, false);
       walkAndTag(toolBar, bDsa);
       if (bDsa) forceBtn(bDsa, true);
@@ -196,7 +197,7 @@
       setTimeout(boot, 180);
     } else if (!didToast && tries >= 10 && window.BS5 && window.BS5.toast) {
       didToast = true;
-      window.BS5.toast("TOOLBAR // MISS", "Could not locate DSA/Notes row.", "warn", 3200);
+      if (window.console && console.debug) console.debug("[bs-v5-compiler-fix] Toolbar row not found.");
     }
   }
 
